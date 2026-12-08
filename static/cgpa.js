@@ -9,7 +9,7 @@ if (menuToggle && mainNav){
      menuToggle.setAttribute("aria-expanded", isOpen);
      menuToggle.setAttribute("aria-label", isOpen ? "close navigation menu": "Open navigation menu");
 
-}); 
+});
 }
 
 let courses = JSON.parse(localStorage.getItem("cgpaCourses")) || [];
@@ -18,6 +18,7 @@ let editingIndex = null;
 const sessionSelect = document.getElementById("choose-session");
 const semesterSelect = document.getElementById("choose-semester");
 const courseCode = document.getElementById("course-code");
+const courseTitle = document.getElementById("course-title");
 const courseUnit = document.getElementById("course-unit");
 const gradeSelect = document.getElementById("grade");
 const gradingSystemSelect = document.getElementById("grading-system");
@@ -54,7 +55,7 @@ function escapeHTML(value) {
 
 function displayCourses() {
     courselist.innerHTML = "";
-    
+
     const targetSession = sessionSelect ? sessionSelect.value : "";
     const targetSemester = semesterSelect ? semesterSelect.value : "";
 
@@ -64,9 +65,9 @@ function displayCourses() {
         const matchesSemester = !targetSemester || course.semester === targetSemester;
         return matchesSession && matchesSemester;
     });
-    
+
     if (filteredCourses.length === 0) {
-        courselist.innerHTML = `<tr> 
+        courselist.innerHTML = `<tr>
         <td colspan="6" class="empty-state">
         No courses added yet for this selection. <br> Select a session/semester and add courses above.
         </td>
@@ -81,10 +82,10 @@ function displayCourses() {
 
         const semesterLabel = course.semester === "1" ? "First Semester" : course.semester === "2" ? "Second Semester" : course.semester;
 
-        row.innerHTML = 
+        row.innerHTML =
         `<td> ${filteredIndex + 1} </td>
         <td> ${escapeHTML(course.code)} </td>
-        <td> ${escapeHTML(course.session)} - ${semesterLabel} </td>
+        <td> ${escapeHTML(course.title || (escapeHTML(course.session) + " - " + semesterLabel))} </td>
         <td> ${course.unit} </td>
         <td> ${escapeHTML(course.grade)} </td>
         <td>
@@ -196,23 +197,24 @@ addCourseBtn.addEventListener("click", () => {
         return;
     }
     if (!code || !courseUnit.value || !grade) {
-        alert("Please fill in all course details."); 
+        alert("Please fill in all course details.");
         return;
     }
     if (!Number.isInteger(unit) || unit <= 0) {
         alert("Please enter a valid course unit.");
         return;
     }
-    
+
     const gradeLetter = gradeSelect.options[gradeSelect.selectedIndex].text;
     const course = {
         session: session,
         semester: semester,
         code: code.toUpperCase(),
+        title: courseTitle ? courseTitle.value.trim() : "",
         unit: Number(unit),
         grade: gradeLetter
     };
-    
+
     if (editingIndex === null) {
         courses.push(course);
     } else {
@@ -223,10 +225,11 @@ addCourseBtn.addEventListener("click", () => {
 
     localStorage.setItem("cgpaCourses", JSON.stringify(courses));
     saveStudentCgpaRecord();
-  
+
     displayCourses();
 
     courseCode.value = "";
+    if (courseTitle) courseTitle.value = "";
     courseUnit.value = "";
     gradeSelect.value = "";
 });
@@ -235,13 +238,14 @@ courselist.addEventListener("click", (event) => {
     if (event.target.classList.contains("remove-course")) {
         const row = event.target.closest("tr");
         const index = parseInt(row.getAttribute("data-index"));
-        
+
         if (!isNaN(index) && index !== -1) {
             courses.splice(index, 1);
 
             if (editingIndex === index) {
                 editingIndex = null;
                 courseCode.value = "";
+                if (courseTitle) courseTitle.value = "";
                 courseUnit.value = "";
                 gradeSelect.value = "";
                 addCourseBtn.textContent = "Add Course";
@@ -259,13 +263,14 @@ courselist.addEventListener("click", (event) => {
     if (event.target.classList.contains("edit-course")) {
         const row = event.target.closest("tr");
         const index = parseInt(row.getAttribute("data-index"));
-        
+
         editingIndex = index;
         const course = courses[editingIndex];
 
         if (sessionSelect) sessionSelect.value = course.session;
         semesterSelect.value = course.semester;
         courseCode.value = course.code;
+        if (courseTitle) courseTitle.value = course.title || "";
         courseUnit.value = course.unit;
 
         const gradeOption = Array.from(gradeSelect.options).find(option => option.text === course.grade);
@@ -275,7 +280,7 @@ courselist.addEventListener("click", (event) => {
 
         addCourseBtn.textContent = "Update Course";
     }
-}); 
+});
 
 // SEPARATED SERVER CALCULATION ENGINE
 async function runCalculation() {
@@ -332,7 +337,7 @@ calculateBtn.addEventListener("click", () => {
     window.addEventListener("DOMContentLoaded",async function() {
         await loadStudentCgpaRecord();
       displayCourses();
-    
+
 });
 
 

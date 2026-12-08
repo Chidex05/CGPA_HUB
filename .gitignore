@@ -11,3 +11,4 @@ public/static/
 templates - Shortcut.lnk
 .vercel
 .env*
+!.env.example

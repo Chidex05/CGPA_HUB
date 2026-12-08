@@ -10,12 +10,12 @@
     border: 1px solid rgba(192, 132, 252, 0.24);
     border-radius: 10px;
     background: rgba(124, 58, 237, 0.12);
-    color: #e4d7f6;
+    color: #DBEAFE;
     font: 0.85rem sans-serif;
 }
 .site-announcement i{
     margin-right: 0.45rem;
-    color: #c084fc;
+    color: #60A5FA;
 }
 .site-footer-copy{
     margin: 1rem 5%;
@@ -53,9 +53,9 @@
 .background{
     background: linear-gradient(
         135deg,
-        #070617 0%,
-        #10082B 50%,
-        #1A0638 100%
+        #071426 0%,
+        #10213A 50%,
+        #162C4A 100%
     );
     color: #FFFFFF;
 }
@@ -70,9 +70,9 @@
 }
 .logo span{
     background: linear-gradient(
-        90deg, 
-        #C084FC,
-        #7C3AED
+        90deg,
+        #60A5FA,
+        #2563EB
     );
     -webkit-background-clip: text;
     background-clip: text;
@@ -80,25 +80,25 @@
 }
 .nav-bar .search i{
     font-size: 24px;
-    
+
 }
 #nav-bar .main-nav a{
     text-decoration: none;
     color: white;
     padding: 30px;
-    
+
 }
 #nav-bar .main-nav a:hover{
      background: linear-gradient(
-        90deg, 
-        #C084FC,
-        #7C3AED
+        90deg,
+        #60A5FA,
+        #2563EB
 
     );
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    border-bottom: 2px solid   #7C3AED ;
+    border-bottom: 2px solid   #2563EB ;
 }
 
 .main-nav a::after{
@@ -124,9 +124,9 @@ transition: width 0.3s ease-in-out;
     align-items: center;
       background-image: linear-gradient(
         135deg,
-        #070617 0%,
-        #10082B 50%,
-        #1A0638 100%
+        #071426 0%,
+        #10213A 50%,
+        #162C4A 100%
     )
 }
 .hero-content .badge{
@@ -143,9 +143,9 @@ transition: width 0.3s ease-in-out;
 }
 .hero-text span{
     background: linear-gradient(
-        90deg, 
-        #C084FC,
-        #7C3AED
+        90deg,
+        #60A5FA,
+        #2563EB
     );
     -webkit-background-clip: text;
     background-clip: text;
@@ -155,7 +155,7 @@ transition: width 0.3s ease-in-out;
     display: flex;
     gap: 15px;
     margin-top: 20px;
-}   
+}
 .btn-primary, .btn-secondary{
     display: inline-block;
     padding: 12px 30px;
@@ -174,7 +174,7 @@ transition: width 0.3s ease-in-out;
 }
 .btn-secondary{
        background-color: transparent;
-       color:  #7C3AED;    
+       color:  #2563EB;
        border: 3px solid rgba(157, 78, 221, 0.3);
 }
 .btn-secondary:hover{
@@ -222,7 +222,7 @@ transition: width 0.3s ease-in-out;
 .calculator{
     display: flex;
     justify-content: space-around;
-    
+
 }
 .feature-card-link{
       border: 2px solid rgba(157, 78, 221, 0.3);
@@ -392,7 +392,7 @@ transition: width 0.3s ease-in-out;
 
 .contact-heading > i {
     font-size: 30px;
-    color: #a855f7;
+    color: #3B82F6;
     margin-bottom: 15px;
 }
 
@@ -402,7 +402,7 @@ transition: width 0.3s ease-in-out;
 }
 
 .contact-heading h2 span {
-    color: #a855f7;
+    color: #3B82F6;
 }
 
 .contact-heading p {
@@ -488,13 +488,13 @@ transition: width 0.3s ease-in-out;
 
 .contact-links a > i:first-child {
     font-size: 25px;
-    color: #a855f7;
+    color: #3B82F6;
 }
 
 .contact-links a:hover {
     background: rgba(126, 34, 206, 0.3);
     transform: translateY(-3px);
-    border-color: #c084fc;
+    border-color: #60A5FA;
 }
 
 .contact-links a > i:last-child {
@@ -582,19 +582,19 @@ transition: width 0.3s ease-in-out;
     color: white;
     padding: 15px;
     display: block;
-    
+
 }
 #nav-bar .footer-nav a:hover{
      background: linear-gradient(
-        90deg, 
-        #C084FC,
-        #7C3AED
+        90deg,
+        #60A5FA,
+        #2563EB
 
     );
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    border-bottom: 2px solid   #7C3AED ;
+    border-bottom: 2px solid   #2563EB ;
 }
 
 .menu-toggle{
@@ -608,7 +608,7 @@ transition: width 0.3s ease-in-out;
 
 @media screen and (max-width: 1024px) {
 
-  
+
     #nav-bar{
     display: flex;
     justify-content: space-between;
@@ -617,7 +617,7 @@ transition: width 0.3s ease-in-out;
     margin: auto;
 
   }
-  
+
   .menu-toggle {
     display: block !important; /* Reveals the hamburger toggle button */
     color: white;
@@ -629,7 +629,7 @@ transition: width 0.3s ease-in-out;
   .fa-moon {
     order: 3; /* Keeps moon icon positioned on the far end */
   }
-  
+
   #nav-bar .main-nav {
     display: none; /* Safely hides standard horizontal row links */
     flex-direction: column;
@@ -657,7 +657,7 @@ transition: width 0.3s ease-in-out;
   }
   .hero-image img {
     height: 320px !important;
-  } 
+  }
   .mission-credentials {
     width: 90%;
     margin: auto;
@@ -678,7 +678,7 @@ transition: width 0.3s ease-in-out;
 
     .contact-card {
         padding: 22px;
-    } 
+    }
 
     .contact-icon {
         min-width: 70px;
@@ -697,9 +697,9 @@ transition: width 0.3s ease-in-out;
         padding: 13px;
         font-size: 14px;
     }
-  
 
- 
+
+
 }
 
 
@@ -720,7 +720,7 @@ transition: width 0.3s ease-in-out;
     width: 95%;
 
   }
-  
+
   .menu-toggle {
     display: block !important; /* Reveals the hamburger toggle button */
     color: white;
@@ -732,7 +732,7 @@ transition: width 0.3s ease-in-out;
   .fa-moon {
     order: 3; /* Keeps moon icon positioned on the far end */
   }
-  
+
   #nav-bar .main-nav {
     display: none; /* Safely hides standard horizontal row links */
     flex-direction: column;
@@ -777,7 +777,7 @@ transition: width 0.3s ease-in-out;
     width: 70%;
   }
   .hero-image img {
-    height: auto; 
+    height: auto;
   }
   .hero-image .badge2 {
     display: none;
@@ -800,7 +800,7 @@ transition: width 0.3s ease-in-out;
     margin: auto;
   }
   .features {
-    grid-template-columns: 1fr; 
+    grid-template-columns: 1fr;
   }
 
   .footer {
@@ -830,7 +830,7 @@ transition: width 0.3s ease-in-out;
     flex-direction: column;
     gap: 30px;
     width: 100%;
-  } 
+  }
 
       .contact-section {
         width: 92%;
@@ -868,9 +868,9 @@ transition: width 0.3s ease-in-out;
 @media screen and (max-width: 430px) {
   /* Scale down the big landing typography safely */
   .hero-content .hero-text {
-    font-size: 2.2rem !important; 
+    font-size: 2.2rem !important;
   }
-  
+
   /* Stack the main primary/secondary button group vertically if text clips */
     #nav-bar {
     display: flex !important;
@@ -880,7 +880,7 @@ transition: width 0.3s ease-in-out;
     padding: 1.5em 5%;
     width: 100%;
   }
-  
+
   .hero-buttons {
     flex-direction: column;
     width: 100%;
@@ -1037,7 +1037,6 @@ transition: width 0.3s ease-in-out;
     }
 }
 
- 
 
 
 
@@ -1045,3 +1044,10 @@ transition: width 0.3s ease-in-out;
 
 
 
+
+
+/* CGPA HUB public theme refinement: blue accents, accessible focus states */
+:where(input, select, textarea, button, a):focus-visible {
+  outline: 3px solid #60A5FA;
+  outline-offset: 2px;
+}

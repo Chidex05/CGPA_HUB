@@ -5,7 +5,31 @@ import re
 import sys
 import uuid
 from datetime import date, timedelta
+from pathlib import Path
+from urllib.parse import urlsplit
 from flask import redirect, session
+from dotenv import load_dotenv
+
+PROJECT_ROOT = Path(__file__).resolve().parent
+
+
+def _positive_integer_environment(name, default):
+    raw_value = os.environ.get(name, str(default)).strip()
+    try:
+        value = int(raw_value)
+    except ValueError as error:
+        raise RuntimeError(f"{name} must be a positive integer.") from error
+    if value < 1:
+        raise RuntimeError(f"{name} must be a positive integer.")
+    return value
+
+
+def _load_project_environment(project_root):
+    load_dotenv(project_root / ".env.local")
+    load_dotenv(project_root / ".env")
+
+
+_load_project_environment(PROJECT_ROOT)
 
 from flask import (
     Flask,
@@ -33,8 +57,15 @@ from admin import (
     get_db,
     initialize_database,
 )
+from ai_studio import (
+    DEFAULT_MAX_ASSETS,
+    DEFAULT_MAX_STORAGE_BYTES,
+    ai_studio_bp,
+    resolve_storage_backend,
+)
+from ai_learning import ai_learning_bp
 from student_routes import student_bp
-from database import DatabaseError
+from database import DatabaseError, DatabaseUnavailableError
 
 logger = logging.getLogger("cgpa_hub")
 logger.setLevel(logging.INFO)
@@ -114,16 +145,46 @@ def _log_sanitized_exception(error, context):
     return incident_id
 
 
-app = Flask(__name__)
+_test_mode = os.environ.get("CGPA_HUB_TESTING") == "1"
+if _test_mode:
+    _test_instance_path = os.environ.get("CGPA_HUB_TEST_INSTANCE_PATH")
+    if not _test_instance_path:
+        raise RuntimeError(
+            "CGPA_HUB_TEST_INSTANCE_PATH must point to an isolated test directory."
+        )
+    app = Flask(__name__, instance_path=_test_instance_path)
+else:
+    app = Flask(__name__)
 app.config["PUBLIC_BASE_URL"]= os.environ.get("PUBLIC_BASE_URL", "").rstrip("/")
+app.config["TESTING"] = _test_mode
+app.config["DATABASE_URL"] = os.environ.get("DATABASE_URL", "").strip()
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=30)
 app.config["SESSION_COOKIE_SECURE"] = (
 os.environ.get("SESSION_COOKIE_SECURE", "false").lower() == "true"
 )
+app.config["AI_STUDIO_STORAGE_BACKEND"] = resolve_storage_backend(
+    requested_backend=os.environ.get("AI_STUDIO_STORAGE_BACKEND", ""),
+    runtime_environment=os.environ.get("APP_ENV", ""),
+    vercel=bool(os.environ.get("VERCEL")),
+    testing=_test_mode,
+)
+app.config["AI_STUDIO_FFPROBE_PATH"] = os.environ.get(
+    "AI_STUDIO_FFPROBE_PATH", ""
+).strip()
+app.config["AI_STUDIO_MAX_ASSETS"] = _positive_integer_environment(
+    "AI_STUDIO_MAX_ASSETS",
+    DEFAULT_MAX_ASSETS,
+)
+app.config["AI_STUDIO_MAX_STORAGE_BYTES"] = _positive_integer_environment(
+    "AI_STUDIO_MAX_STORAGE_BYTES",
+    DEFAULT_MAX_STORAGE_BYTES,
+)
 app.register_blueprint(admin_bp)
 app.register_blueprint(student_bp)
+app.register_blueprint(ai_studio_bp)
+app.register_blueprint(ai_learning_bp)
 app.teardown_appcontext(close_db)
 
 
@@ -133,6 +194,31 @@ def uploaded_image(filename):
     if not upload_folder:
         abort(404)
     return send_from_directory(upload_folder, filename)
+
+
+@app.errorhandler(DatabaseUnavailableError)
+def handle_database_unavailable(error):
+    incident_id = _log_sanitized_exception(error, context="database_unavailable")
+    message = "The database is temporarily unavailable. Please try again shortly."
+    if request.endpoint == "student.student_records":
+        response = jsonify(error=message, incident_id=incident_id)
+        response.status_code = 503
+    else:
+        response = app.response_class(
+            (
+                "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
+                "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+                "<title>Service temporarily unavailable</title></head><body>"
+                "<main><h1>Service temporarily unavailable</h1>"
+                f"<p>{message}</p><p>Please retry in a few moments. "
+                f"Reference: {incident_id}</p></main></body></html>"
+            ),
+            status=503,
+            mimetype="text/html",
+        )
+    response.headers["Retry-After"] = "30"
+    response.headers["X-Error-ID"] = incident_id
+    return response
 
 
 @app.errorhandler(Exception)
@@ -146,7 +232,42 @@ def handle_unexpected_error(error):
 
 
 try:
-    initialize_database(app)
+    if _test_mode:
+        initialize_database(app)
+    elif app.config["DATABASE_URL"]:
+        initialize_database(app, initialize_schema=False)
+        with app.app_context():
+            get_db().execute("SELECT 1").fetchone()
+        secret_key = os.environ.get("SECRET_KEY", "").strip()
+        if not secret_key:
+            raise RuntimeError(
+                "SECRET_KEY must be configured when DATABASE_URL is set so "
+                "sessions and verification codes remain valid across restarts."
+            )
+        app.config["SECRET_KEY"] = secret_key
+        database_host = (urlsplit(app.config["DATABASE_URL"]).hostname or "").lower()
+        if database_host == "neon.tech" or database_host.endswith(".neon.tech"):
+            logger.info(
+                "Neon PostgreSQL connection verified; credentials redacted and "
+                "local schema initialization skipped."
+            )
+        else:
+            logger.info(
+                "PostgreSQL connection verified; credentials redacted and "
+                "local schema initialization skipped."
+            )
+    elif os.environ.get("CGPA_HUB_ALLOW_SQLITE", "").lower() in {"1", "true", "yes"}:
+        logger.warning(
+            "DATABASE_URL is unset; using SQLite only because "
+            "CGPA_HUB_ALLOW_SQLITE was explicitly enabled."
+        )
+        initialize_database(app)
+    else:
+        raise RuntimeError(
+            "DATABASE_URL is unset. Add the Neon URL to the project-root .env. "
+            "SQLite is disabled for normal development; set "
+            "CGPA_HUB_ALLOW_SQLITE=true only to opt in explicitly."
+        )
 except Exception as error:
     incident_id = _log_sanitized_exception(error, context="startup")
     raise RuntimeError(
@@ -161,6 +282,11 @@ def home():
 @app.route('/cgpa-calculator')
 def cgpa():
     return render_template('cgpa.html')
+
+@app.route('/faq')
+def faq():
+    return render_template('faq.html', content=get_content())
+
 
 @app.route('/blog')
 def blog():
@@ -206,6 +332,10 @@ def blog_article(slug):
 @app.route('/gpa')
 def gpa():
     return render_template('gpa.html')
+
+@app.route('/gpa-calcuator')
+def misspelled_gpa_calculator():
+    return redirect(url_for('gpa'), code=308)
 
 @app.route('/dashboard')
 def dashboard():
@@ -253,7 +383,7 @@ def record_public_pageview(response):
         request.method == "GET"
         and request.endpoint in tracked_pages
         and response.status_code < 400
-    ):
+         ):
         try:
             database = get_db()
             database.execute(
@@ -281,40 +411,40 @@ def calculate_gpa():
     )
     total_units = 0
     total_gradepoints = 0
-    
+
     try:
         # FIXED: Changed from 'courses' to 'gpaCourses' to perfectly match your GPA page JavaScript payload key
         courses = data.get('gpaCourses', [])
         if not courses:
             return jsonify({"error": "Please add at least one course"}), 400
-            
+
         for course in courses:
             unit = float(course['unit'])
             grade = str(course['grade']).upper().strip()
-            
+
             if unit <= 0 or grade not in grades:
                 return jsonify({"error": "Invalid course unit or grade."}), 400
-                
+
             total_units += unit
             total_gradepoints += unit * grades[grade]
-            
+
         if total_units == 0:
             return jsonify({"error": "Total course units cannot be zero."}), 400
-            
+
         gpa = total_gradepoints / total_units
-        
+
         return jsonify({
-            "total_courses": len(courses),    
+            "total_courses": len(courses),
             "total_units": total_units,
             "total_gradepoints": total_gradepoints,
             "gpa": round(gpa, 2)
         })
-        
+
     except (KeyError, TypeError, ValueError):
         return jsonify({"error": "Please check your course information"}), 400
 
 
-        
+
 @app.route('/calculate-cgpa', methods=['POST'])
 def calculate_cgpa():
     data = request.get_json(silent=True) or {}
@@ -354,7 +484,6 @@ def calculate_cgpa():
         return jsonify({
             "error": str(error)
         }), 400
-
 
 if __name__ == '__main__':
     app.run(debug=os.environ.get("FLASK_DEBUG", "").lower() == "true")

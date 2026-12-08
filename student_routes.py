@@ -19,6 +19,7 @@ from student_auth import (
     register_student,
     create_verification_code,
     send_verification_email,
+    EmailDeliveryError,
     verify_student_email,
     authenticate_student,
     save_student_record,
@@ -68,7 +69,7 @@ def inject_student_csrf():
 
 # -------------------------
 # STUDENT REGISTRATION
-# ------------------------- 
+# -------------------------
 
 @student_bp.route("/register", methods=["GET", "POST"])
 def register():
@@ -95,25 +96,26 @@ def register():
 
     student_id = result["student_id"]
 
-    try:
-        code = create_verification_code(
-            db,
-            student_id,
-            current_app.config["SECRET_KEY"]
-        )
+    code = create_verification_code(
+        db,
+        student_id,
+        current_app.config["SECRET_KEY"]
+    )
 
+    try:
         send_verification_email(email, code)
 
-    except Exception:
-        current_app.logger.exception(
-            "Student Registration verification error."
+    except EmailDeliveryError as error:
+        current_app.logger.warning(
+            "Student registration email delivery failed (%s).",
+            type(error).__name__,
         )
 
         session["pending_student_id"] = student_id
         session["pending_student_email"] = email
 
         flash(
-            "Account created, but email delivery failed. "
+            "Account created, but email delivery is temporarily unavailable. "
             "Please try again later.",
             "error"
         )
@@ -222,13 +224,13 @@ def login():
         session["pending_student_id"] = student["id"]
         session["pending_student_email"] = student["email"]
 
-        try:
-            code = create_verification_code(
-                db,
-                student["id"],
-                current_app.config["SECRET_KEY"]
-            )
+        code = create_verification_code(
+            db,
+            student["id"],
+            current_app.config["SECRET_KEY"]
+        )
 
+        try:
             send_verification_email(
                 student["email"],
                 code
@@ -236,8 +238,11 @@ def login():
 
             flash("A new verification code has been sent to your email.", "success")
 
-        except Exception:
-            current_app.logger.exception("Login verification email error.")
+        except EmailDeliveryError as error:
+            current_app.logger.warning(
+                "Login verification email delivery failed (%s).",
+                type(error).__name__,
+            )
             flash("Unable to send verification email. Please try again later.", "error")
 
         return redirect(url_for("student.verify"))
@@ -255,7 +260,7 @@ def login():
     return redirect(url_for("dashboard"))
 
 
-    
+
 @student_bp.route("/logout", methods=["POST"])
 def logout():
 

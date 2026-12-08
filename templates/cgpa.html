@@ -13,30 +13,31 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CGPA</title>
-      
+
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    
+
     <link rel="stylesheet" href="{{url_for('static', filename='css/all.min.css')}}">
       <link rel="stylesheet" href="{{ url_for('static', filename='cgpa.css') }}">
+      <link rel="stylesheet" href="{{ url_for('static', filename='standalone-theme.css') }}">
 </head>
 
 <body class="background">
-    <div id="nav-bar">
+    <div id="nav-bar" class="site-header">
       <div class="logo">
-         <h2> 
-         
+         <h2>
+
         <i class="fa-solid fa-graduation-cap"></i>CGPA <span>Hub</span></h2>
          <small>Calculate . Track . Excel</small>
-      </div> 
+      </div>
       <button class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav">
          <i class="fa-solid fa-bars"></i>
 
       </button>
 
       <nav class="main-nav" id="main-nav">
-            <a href="{{ url_for('home') }}"> <i class="fa-solid fa-home"></i>  Home</a> 
+            <a href="{{ url_for('home') }}"> <i class="fa-solid fa-home"></i>  Home</a>
 
-        <a href="gpa-calculator"><i class="fa-solid fa-calculator"></i>GPA Calculator</a>
+        <a href="{{ url_for('gpa') }}"><i class="fa-solid fa-calculator"></i>GPA Calculator</a>
 
         <a href="{{ url_for('cgpa') }}"> <i class="fa-solid fa-chart-column"></i>CGPA Calculator</a>
 
@@ -50,23 +51,23 @@
     </div>
 
 
-    
+
 <section>
     <div class="gpa-hero">
         <div class="gpa-heading">
             <div class="icon-box">
               <i class="fa-solid fa-calculator"></i>
             </div>
-            <div class="hero-text">    
+            <div class="hero-text">
               <h1></i>CGPA <span>Calculator</span></h1>
                <p> Calculate your Grade Points Average for the current semester. </p>
                               <strong>Track your progress and stay on top of your goal</strong>
 
             </div>
 
-        </div>               
+        </div>
          <div class="gpa-image">
-            <img src="/static/Images/books2.png" alt="">          
+            <img src="/static/Images/books2.png" alt="">
         </div>
     </div>
 </section>
@@ -78,8 +79,8 @@
         <i class="fa-solid fa-graduation-cap"></i>
         <h2>Semester & Session Management</h2>
         <p>Select the academic session and semester to manage your courses</p>
- 
-  <div class="form-row"> 
+
+  <div class="form-row">
     <div class="form-group">
       <label for="grading-system">Grading System</label>
       <select id="grading-system">
@@ -89,7 +90,7 @@
       <small>On the 4-point scale, E and F are 0 grade points.</small>
     </div>
 
-     
+
     <div class="form-group">
       <label for="choose-session">Academic Session</label>
       <select id="choose-session">
@@ -113,15 +114,15 @@
     </div>
   </div>
 
-</div> 
+</div>
 
 
 
   <section class="card">
-    <div class="course-heading"> 
+    <div class="course-heading">
           <i class="fa-solid fa-newspaper"></i>
          <h2>Add Course</h2>
-         
+
          <p>Enter your course details below and click "Add course" to include it in your list</p>
     </div>
 
@@ -129,6 +130,11 @@
       <div class="form-group">
         <label for="course code">Course Code</label>
         <input type="text" id="course-code" placeholder="e.g. POL301">
+      </div>
+
+      <div class="form-group">
+        <label for="course-title">Course Title</label>
+        <input type="text" id="course-title" placeholder="e.g. Political Theory">
       </div>
 
       <div class="form-group">
@@ -192,7 +198,7 @@
       <span>Semester 1 GPA</span> <br>
     <strong id="semester-1-gpa">0.00</strong>
   </div>
-  
+
    <div class="summary-item">
     <span>Semester 2 GPA</span> <br>
     <strong id="semester-2-gpa">0.00</strong>
@@ -201,15 +207,15 @@
     <span>Total Credit Units</span> <br>
     <strong id="total-units">0</strong>
   </div>
-  
+
     <div class="result-box">
     <p><i class="fa-solid fa-graduation-cap"></i> Your CGPA</p> <br>
     <h3 id="gpa-result">0.00</h3>
   </div>
-  <p class="small-text">Your CGPA wll appear here once <br>
+  <p class="small-text">Your CGPA will appear here once <br>
      you add courses and calculate</p>
- 
- </aside> 
+
+ </aside>
 
 </main>
 
@@ -222,11 +228,11 @@
    {% include "footer_verse.html" %}
   <p>@ 2026 CGPA Hub. Your Academic Success, Our Priority. </p>
  </footer>
-    
+
 <script>
     window.STUDENT_CSRF_TOKEN = "{{ student_csrf_token() }}";
 </script>
-    
+
 
 <script src="{{url_for('static', filename='cgpa.js')}}"></script>
 </body>

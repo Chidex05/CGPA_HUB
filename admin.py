@@ -10,7 +10,7 @@ from datetime import date, timedelta
 from functools import wraps
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
-from student_auth import send_newsletter_email
+from student_auth import EmailDeliveryError, send_newsletter_email
 
 import click
 from flask import (
@@ -437,10 +437,16 @@ def initialize_newsletter_tables(app):
         db.commit()
 
 
-def initialize_database(app):
-    app.config["DATABASE_URL"] = os.environ.get("DATABASE_URL", "").strip()
+def initialize_database(app, initialize_schema=True):
+    database_url = app.config.get("DATABASE_URL")
+    if database_url is None:
+        database_url = os.environ.get("DATABASE_URL", "")
+    app.config["DATABASE_URL"] = database_url.strip()
     app.config["ADMIN_DATABASE"] = os.path.join(app.instance_path, "cgpa_hub.sqlite3")
     app.config["UPLOAD_FOLDER"] = os.path.join(app.instance_path, "uploads")
+
+    if not initialize_schema:
+        return
 
     if not app.config["DATABASE_URL"]:
         os.makedirs(app.instance_path, exist_ok=True)
@@ -463,7 +469,7 @@ def initialize_database(app):
                 username TEXT NOT NULL UNIQUE,
                 password_hash TEXT NOT NULL,
                 created_at TEXT NOT NULL DEFAULT {timestamp_default}
-            )    
+            )
         """,
         """
             CREATE TABLE IF NOT EXISTS site_content (
@@ -570,7 +576,7 @@ def initialize_database(app):
             published_at TEXT
         )
         """,
-    ] 
+    ]
 
 
 
@@ -1505,7 +1511,7 @@ def publish_newsletter(newsletter_id):
                 _external=True,
             )
 
- 
+
         subscriber_email_content = email_template.format(
             title=safe_title,
             content=safe_content,
@@ -1519,25 +1525,26 @@ def publish_newsletter(newsletter_id):
                 subscriber_email_content
             )
             sent_count += 1
-
-        except Exception:
-            current_app.logger.exception("Newsletter delivery failed.")
+        except EmailDeliveryError as error:
+            current_app.logger.warning(
+                "Newsletter delivery failed: %s",
+                error,
+        )
             failed_count += 1
 
     final_status = "published" if failed_count == 0 else "failed"
-
     db.execute(
         """
         UPDATE newsletters
         SET status = ?,
             published_at = CASE
-                WHEN ? = 'published' THEN CURRENT_TIMESTAMP
+                WHEN ? THEN CAST(CURRENT_TIMESTAMP AS TEXT)
                 ELSE published_at
             END,
             updated_at = CURRENT_TIMESTAMP
         WHERE id = ?
         """,
-        (final_status, final_status, newsletter_id)
+        (final_status, final_status == "published", newsletter_id)
     )
     db.commit()
 

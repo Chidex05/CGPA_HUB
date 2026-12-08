@@ -11,9 +11,10 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
     <link rel="stylesheet" href="{{ url_for('static', filename='css/all.min.css') }}" />
     <link rel="stylesheet" href="{{ url_for('static', filename='blog.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='standalone-theme.css') }}" />
   </head>
   <body class="background blog-background">
-    <header id="nav-bar">
+    <header id="nav-bar" class="site-header">
       <a class="logo" href="{{ url_for('home') }}" aria-label="CGPA Hub home">
         <h2><i class="fa-solid fa-graduation-cap"></i> {{ content.site_name }}</h2>
         <small>{{ content.site_tagline }}</small>

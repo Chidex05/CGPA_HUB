@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ lesson.title }} | CGPA Hub Learning</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='ai-learning.css') }}">
+</head>
+<body>
+  <header class="learning-header">
+    <a class="learning-brand" href="{{ url_for('dashboard') }}">CGPA <span>Hub</span></a>
+    <nav aria-label="Main navigation">
+      <a href="{{ url_for('ai_learning.dashboard') }}">Learning hub</a>
+      <form action="{{ url_for('student.logout') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Log out</button>
+      </form>
+    </nav>
+  </header>
+  <main class="learning-main learning-lesson">
+    <a class="learning-back" href="{{ url_for('ai_learning.dashboard') }}">← All lessons</a>
+    <p class="learning-kicker">{{ lesson.subject or "Learning" }}{% if lesson.category %} · {{ lesson.category }}{% endif %}</p>
+    <h1>{{ lesson.title }}</h1>
+    {% if lesson.learning_path %}<p class="lesson-path">{{ lesson.learning_path }}</p>{% endif %}
+    {% if lesson.description %}<p class="lesson-intro">{{ lesson.description }}</p>{% endif %}
+    {% if progress and progress.completed_at %}
+    <p class="lesson-complete">Completed{% if progress.quiz_score is not none and questions %} · score {{ progress.quiz_score }}/{{ questions|length }}{% endif %}</p>
+    {% elif progress %}
+    <p class="lesson-in-progress">In progress</p>
+    {% else %}
+    <form method="post" action="{{ url_for('ai_learning.start_lesson', lesson_id=lesson.lesson_id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="learning-button" type="submit">Mark as in progress</button>
+    </form>
+    {% endif %}
+    <video class="learning-video" controls preload="metadata"
+           src="{{ url_for('ai_learning.lesson_video', lesson_id=lesson.lesson_id) }}"
+           aria-label="Lesson video: {{ lesson.title }}"></video>
+    {% if lesson.summary %}<section class="lesson-copy"><h2>Summary</h2><p>{{ lesson.summary }}</p></section>{% endif %}
+    {% if lesson.objectives %}
+    <section class="lesson-copy"><h2>Learning objectives</h2>
+      <ul>{% for objective in lesson.objectives %}<li>{{ objective }}</li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+    {% if questions %}
+    <section class="lesson-quiz">
+      <h2>Check your understanding</h2>
+      <form method="post" action="{{ url_for('ai_learning.submit_quiz', lesson_id=lesson.lesson_id) }}" data-quiz-form>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="answers" value="">
+        {% for question in questions %}
+        {% set question_index = loop.index0 %}
+        <fieldset>
+          <legend>{{ loop.index }}. {{ question.question }}</legend>
+          {% for option in question.options %}
+          <label><input type="radio" name="answer-{{ question_index }}" value="{{ loop.index0 }}" required> {{ option }}</label>
+          {% endfor %}
+        </fieldset>
+        {% endfor %}
+        <button class="learning-button" type="submit">Submit quiz and mark complete</button>
+      </form>
+      {% if progress and progress.completed_at %}
+      <p class="lesson-complete">Completed · score {{ progress.quiz_score }}/{{ questions|length }}</p>
+      {% endif %}
+    </section>
+    {% endif %}
+  </main>
+  <script src="{{ url_for('static', filename='ai-learning.js') }}" defer></script>
+</body>
+</html>
