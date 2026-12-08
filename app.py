@@ -144,17 +144,22 @@ def _log_sanitized_exception(error, context):
     )
     return incident_id
 
-
 _test_mode = os.environ.get("CGPA_HUB_TESTING") == "1"
-if _test_mode:
-    _test_instance_path = os.environ.get("CGPA_HUB_TEST_INSTANCE_PATH")
-    if not _test_instance_path:
-        raise RuntimeError(
-            "CGPA_HUB_TEST_INSTANCE_PATH must point to an isolated test directory."
-        )
-    app = Flask(__name__, instance_path=_test_instance_path)
-else:
-    app = Flask(__name__)
+_test_instance_path = (
+    os.environ.get("CGPA_HUB_TEST_INSTANCE_PATH")
+    if _test_mode
+    else None
+)
+
+if _test_mode and not _test_instance_path:
+    raise RuntimeError(
+        "CGPA_HUB_TEST_INSTANCE_PATH must point to an isolated test directory."
+    )
+
+app = Flask(__name__, instance_path=_test_instance_path)
+    
+    
+
 app.config["PUBLIC_BASE_URL"]= os.environ.get("PUBLIC_BASE_URL", "").rstrip("/")
 app.config["TESTING"] = _test_mode
 app.config["DATABASE_URL"] = os.environ.get("DATABASE_URL", "").strip()
