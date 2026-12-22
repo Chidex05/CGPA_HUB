@@ -13,22 +13,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Dashboard</title>
-    
+
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    
+
     <link rel="stylesheet" href="{{url_for('static', filename='css/all.min.css')}}">
 
-    
+
     <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='standalone-theme.css') }}">
 </head>
- 
+
 <body class="background">
-    <div id="nav-bar">
+    <div id="nav-bar" class="site-header">
       <div class="logo">
          <h2>
         <i class="fa-solid fa-graduation-cap"></i>CGPA <span>Hub</span></h2>
          <small>Calculate . Track . Excel</small>
-      </div> 
+      </div>
       <button class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav">
          <i class="fa-solid fa-bars"></i>
       </button>
@@ -39,11 +40,12 @@
 
         <a href="{{ url_for('cgpa') }}"> <i class="fa-solid fa-chart-column"></i>CGPA Calculator</a>
                  <a href="{{ url_for('dashboard') }}"> <i class="fa-solid fa-chart-column"></i>Dashboard</a>
-         
+                 <a class="nav-ai-learning" href="{{ url_for('ai_learning.dashboard') }}"><i class="fa-solid fa-play"></i>AI Learning</a>
+
         <a href="{{ url_for('grade_predictor') }}"> <i class="fa-solid fa-chart-column"></i>Grade Predictor</a>
 
         <a href="{{ url_for('blog') }}"> <i class="fa-solid fa-newspaper"></i>Articles</a>
-        
+
 
         <form action="{{ url_for('student.logout') }}" method="POST" class="logout-form">
          <input type="hidden" name="csrf_token" value="{{ student_csrf_token() }}">
@@ -51,19 +53,19 @@
          <i class="fa-solid fa-right-from-bracket"></i> Logout
         </button>
        </form>
-       
+
       </nav>
-      
+
          <i class="fa-solid fa-moon moon"></i>
       </div>
 
 
 
   <main class="dashboard-container">
-  
+
   <!-- ROW 1: TOP SUMMARY STATS GRID -->
   <section class="stat-cards-grid">
-    
+
     <div class="stat-card border-purple">
       <div class="stat-icon"><i class="fa-solid fa-graduation-cap"></i></div>
       <div class="stat-info">
@@ -100,13 +102,13 @@
 
   <!-- ROW 2: DETAILED ANALYTICS GRID -->
   <section class="dashboard-details">
-    
+
     <!-- LEFT SIDE: SEMESTER TRACKING CARDS -->
     <div class="analytics-main">
       <div class="dashboard-card">
         <h3><i class="fa-solid fa-chart-line"></i> Semester Performance Overview</h3>
         <p class="card-subtitle">Track your GPA changes across different semesters</p>
-        
+
         <!-- Placeholder for graph visualization later -->
         <div class="chart-placeholder">
           <div class="bar" style="height: 80%;"><span>Sem 1<br>4.00</span></div>
@@ -121,7 +123,10 @@
     <div class="analytics-sidebar">
       <div class="dashboard-card action-panel">
         <h3>Quick Actions</h3>
-        <a href="gpa-calculator" class="dash-action-btn"><i class="fa-solid fa-plus"></i> Calculate New GPA</a>
+        <a href="{{ url_for('ai_learning.dashboard') }}" class="dash-action-btn learning-action">
+          <i class="fa-solid fa-circle-play" aria-hidden="true"></i> Explore AI Learning
+        </a>
+        <a href="{{ url_for('gpa') }}" class="dash-action-btn"><i class="fa-solid fa-plus"></i> Calculate New GPA</a>
         <a href="{{ url_for('grade_predictor') }}" class="dash-action-btn alt-btn"><i class="fa-solid fa-gear"></i> Update Profile Goal</a>
       </div>
 

@@ -1,0 +1,17 @@
+/* FAQ page styles */
+:root { --faq-green: #16834b; --faq-ink: #17362a; --faq-soft: #f4f8f5; --faq-border: #e0e9e3; }
+body:has(.faq-page) { background: var(--faq-soft); color: var(--faq-ink); }
+.faq-page { max-width: 900px; margin: 2.5rem auto; padding: clamp(1rem, 4vw, 2rem); }
+.faq-page h1 { text-align: center; color: var(--faq-green); margin-bottom: .65rem; font-size: clamp(1.8rem, 4vw, 2.5rem); }
+.faq-intro { text-align: center; color: #52665b; margin: 0 auto 2rem; max-width: 680px; line-height: 1.7; }
+.faq-item { background: #fff; border: 1px solid var(--faq-border); border-radius: 14px; margin: .85rem 0; overflow: hidden; box-shadow: 0 3px 14px rgba(21, 55, 37, .04); }
+.faq-item summary { list-style: none; position: relative; cursor: pointer; padding: 1.1rem 3rem 1.1rem 1.2rem; font-weight: 650; color: var(--faq-ink); line-height: 1.5; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: '+'; position: absolute; right: 1.2rem; top: 50%; transform: translateY(-50%); color: var(--faq-green); font-size: 1.4rem; font-weight: 500; }
+.faq-item[open] summary::after { content: '−'; }
+.faq-item summary:hover, .faq-item summary:focus-visible { background: #f5faf6; outline-color: var(--faq-green); }
+.faq-item p { border-top: 1px solid #edf2ee; color: #42584b; line-height: 1.8; padding: 1rem 1.2rem 1.2rem; margin: 0; }
+.faq-back { text-align: center; margin: 2rem 0 1rem; }
+.faq-back .btn { background: var(--faq-green); color: #fff; border-radius: 12px; padding: .8rem 1.25rem; text-decoration: none; display: inline-block; }
+.faq-back .btn:hover { background: #11683c; }
+@media (max-width: 600px) { .faq-page { margin: 1rem auto; padding: 1rem; } .faq-item summary { padding: 1rem 2.7rem 1rem 1rem; } }

@@ -15,9 +15,9 @@
 .background{
     background: linear-gradient(
         135deg,
-        #070617 0%,
-        #10082B 50%,
-        #1A0638 100%
+        #071426 0%,
+        #10213A 50%,
+        #162C4A 100%
     );
     color: #FFFFFF;
 }
@@ -32,9 +32,9 @@
 }
 .logo span{
     background: linear-gradient(
-        90deg, 
-        #C084FC,
-        #7C3AED
+        90deg,
+        #60A5FA,
+        #2563EB
     );
     -webkit-background-clip: text;
     background-clip: text;
@@ -42,25 +42,25 @@
 }
 .nav-bar .search i{
     font-size: 24px;
-    
+
 }
 #nav-bar .main-nav a{
     text-decoration: none;
     color: white;
     padding: 30px;
-    
+
 }
 #nav-bar .main-nav a:hover{
      background: linear-gradient(
-        90deg, 
-        #C084FC,
-        #7C3AED
+        90deg,
+        #60A5FA,
+        #2563EB
 
     );
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    border-bottom: 2px solid   #7C3AED ;
+    border-bottom: 2px solid   #2563EB ;
 }
 
 .main-nav a::after{
@@ -187,7 +187,7 @@ transition: width 0.3s ease-in-out;
 
 .chart-placeholder .bar {
   width: 50px;
-  background: linear-gradient(to top, #5b32e5, #8b4dff);
+  background: linear-gradient(to top, #1D4ED8, #3B82F6);
   border-radius: 6px 6px 0 0;
   display: flex;
   justify-content: center;
@@ -229,7 +229,7 @@ transition: width 0.3s ease-in-out;
   width: 100%;
   padding: 14px;
   margin-top: 15px;
-  background: linear-gradient(120deg, #8b4dff, #5b32e5);
+  background: linear-gradient(120deg, #3B82F6, #1D4ED8);
   color: white;
   border: none;
   border-radius: 8px;
@@ -260,7 +260,7 @@ transition: width 0.3s ease-in-out;
 .quote{
   text-align:center;
   margin-top: 4em;
-  
+
 }
 .logout-form {
     width: 100%;
@@ -300,7 +300,7 @@ transition: width 0.3s ease-in-out;
   }
 
   .menu-toggle {
-    display: block !important; 
+    display: block !important;
     color: white;
     padding: 8px 14px;
     border-radius: 6px;
@@ -308,14 +308,14 @@ transition: width 0.3s ease-in-out;
   }
 
   .fa-moon {
-    order: 3; 
+    order: 3;
   }
 
   #nav-bar .main-nav {
-    display: none; 
+    display: none;
     flex-direction: column;
     width: 100%;
-    order: 4; 
+    order: 4;
     margin-top: 15px;
     gap: 8px;
   }
@@ -379,7 +379,7 @@ transition: width 0.3s ease-in-out;
 .logout-btn {
     background: transparent;
     color: white;
-    border: 1px solid #7C3AED;
+    border: 1px solid #2563EB;
     padding: 12px 20px;
     border-radius: 8px;
     cursor: pointer;
@@ -388,5 +388,10 @@ transition: width 0.3s ease-in-out;
 }
 
 .logout-btn:hover {
-    background: linear-gradient(90deg, #C084FC, #7C3AED);
+    background: linear-gradient(90deg, #60A5FA, #2563EB);
+}
+/* CGPA HUB public theme refinement: blue accents, accessible focus states */
+:where(input, select, textarea, button, a):focus-visible {
+  outline: 3px solid #60A5FA;
+  outline-offset: 2px;
 }

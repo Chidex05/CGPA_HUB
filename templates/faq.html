@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frequently Asked Questions | {{ content.site_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/all.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='faq.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='standalone-theme.css') }}">
+</head>
+<body>
+  <header id="nav-bar" class="site-header site-header-no-toggle">
+    <div class="logo"><h2><i class="fa-solid fa-graduation-cap"></i> {{ content.site_name }}</h2><small>{{ content.site_tagline }}</small></div>
+    <nav class="main-nav"><a href="{{ url_for('home') }}">Home</a><a href="{{ url_for('gpa') }}">GPA Calculator</a><a href="{{ url_for('cgpa') }}">CGPA Calculator</a><a href="{{ url_for('blog') }}">Articles</a></nav>
+  </header>
+  <main class="faq-page">
+    <h1>Frequently Asked Questions</h1>
+    <p class="faq-intro">Answers to common questions about CGPA Hub and its academic tools.</p>
+    <details class="faq-item"><summary>What is CGPA Hub?</summary><p>CGPA Hub is an academic tool designed to help students calculate GPA and CGPA, track academic performance and plan their academic progress.</p></details>
+    <details class="faq-item"><summary>What is the difference between GPA and CGPA?</summary><p>GPA measures academic performance within a particular semester, while CGPA represents cumulative performance across semesters.</p></details>
+    <details class="faq-item"><summary>How do I calculate my GPA?</summary><p>Enter your course codes, course titles (optional), credit units and grades into the GPA calculator, then calculate your GPA for the semester.</p></details>
+    <details class="faq-item"><summary>How do I calculate my CGPA?</summary><p>Enter your courses, credit units and grades, organize them by academic session and semester, and use the CGPA calculator to calculate your cumulative performance.</p></details>
+    <details class="faq-item"><summary>Does CGPA Hub support 4-point and 5-point grading systems?</summary><p>Yes. The calculators support both 4-point and 5-point grading scales. Choose the grading scale applicable to your institution.</p></details>
+    <details class="faq-item"><summary>How do I know which grading system my institution uses?</summary><p>Check your institution's academic handbook or official grading policy, or confirm with your department.</p></details>
+    <details class="faq-item"><summary>Can I track my performance across semesters?</summary><p>CGPA Hub provides semester-based academic tracking to help organize and monitor your academic performance.</p></details>
+    <details class="faq-item"><summary>What is the Grade Predictor?</summary><p>The Grade Predictor lets you explore possible academic outcomes using the information and assumptions you enter. Its estimates are not guarantees of official results.</p></details>
+    <details class="faq-item"><summary>Are calculations on CGPA Hub official university results?</summary><p>No. Calculations are based on the information you enter and your selected grading system. Your institution's official academic records and regulations determine official results.</p></details>
+    <details class="faq-item"><summary>Does CGPA Hub save my academic records?</summary><p>Some features allow academic records to be saved or synchronized for tracking. Please review CGPA Hub's privacy policy for details about how data is handled.</p></details>
+    <details class="faq-item"><summary>Is CGPA Hub free?</summary><p>Please check the website for the current availability and terms of its features.</p></details>
+    <details class="faq-item"><summary>What should I do if I encounter a problem?</summary><p>Use the contact or support information provided on CGPA Hub to reach the team.</p></details>
+    <div class="faq-back"><a class="btn" href="{{ url_for('home') }}">Back to Home</a></div>
+  </main>
+  <footer class="quote"><p>@ 2026 CGPA Hub. Your Academic Success, Our Priority.</p>{% include "footer_verse.html" %}</footer>
+</body>
+</html>

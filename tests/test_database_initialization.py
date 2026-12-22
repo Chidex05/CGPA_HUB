@@ -11,6 +11,13 @@ from unittest.mock import patch
 from flask import Flask
 from werkzeug.datastructures import FileStorage
 
+from database import Database, DatabaseUnavailableError, connect_database
+
+_TEST_INSTANCE_DIRECTORY = TemporaryDirectory(prefix="cgpa-hub-tests-")
+os.environ["CGPA_HUB_TESTING"] = "1"
+os.environ["CGPA_HUB_TEST_INSTANCE_PATH"] = _TEST_INSTANCE_DIRECTORY.name
+os.environ["DATABASE_URL"] = ""
+
 import admin
 import academic_engine
 
@@ -43,6 +50,161 @@ class RecordingPostgresDatabase:
 
 
 class DatabaseInitializationTests(unittest.TestCase):
+    def test_project_environment_prefers_local_file_without_overriding_process_env(self):
+        import app as app_module
+
+        variable = "CGPA_HUB_ISOLATED_DOTENV_TEST"
+        with TemporaryDirectory(prefix="cgpa-hub-dotenv-test-") as directory:
+            root = Path(directory)
+            (root / ".env.local").write_text(
+                f"{variable}=local-value\n",
+                encoding="utf-8",
+            )
+            (root / ".env").write_text(
+                f"{variable}=project-value\n",
+                encoding="utf-8",
+            )
+
+            with patch.dict(os.environ, {variable: "process-value"}):
+                app_module._load_project_environment(root)
+                self.assertEqual(os.environ[variable], "process-value")
+
+            with patch.dict(os.environ):
+                os.environ.pop(variable, None)
+                try:
+                    app_module._load_project_environment(root)
+                    self.assertEqual(os.environ[variable], "local-value")
+                finally:
+                    os.environ.pop(variable, None)
+
+    def test_postgres_connection_failure_is_classified_as_unavailable(self):
+        import psycopg
+
+        with patch(
+            "psycopg.connect",
+            side_effect=psycopg.OperationalError(
+                "[Errno 11001] getaddrinfo failed for private-host"
+            ),
+        ):
+            with self.assertRaises(DatabaseUnavailableError) as raised:
+                connect_database(
+                    "postgresql://private-user:private-password@private-host/db"
+                )
+
+        self.assertIn("hostname resolution failed", str(raised.exception))
+        self.assertNotIn("private-user", str(raised.exception))
+        self.assertNotIn("private-password", str(raised.exception))
+
+    def test_postgres_query_connection_loss_becomes_unavailable(self):
+        import psycopg
+
+        class DisconnectedConnection:
+            def execute(self, *_args, **_kwargs):
+                raise psycopg.OperationalError("connection lost")
+
+        database = Database(
+            DisconnectedConnection(),
+            True,
+            (psycopg.Error,),
+            (psycopg.OperationalError, psycopg.InterfaceError),
+        )
+
+        with self.assertRaises(DatabaseUnavailableError):
+            database.execute("SELECT 1")
+
+    def test_registration_does_not_turn_database_outage_into_validation_failure(self):
+        import student_auth
+
+        class UnavailableDatabase:
+            def execute(self, *_args, **_kwargs):
+                raise DatabaseUnavailableError("simulated database outage")
+
+        with self.assertRaises(DatabaseUnavailableError):
+            student_auth.register_student(
+                UnavailableDatabase(),
+                "Test Student",
+                "student@example.test",
+                "student-password",
+            )
+
+    def test_database_outage_returns_html_503(self):
+        import app as app_module
+
+        app_module.app.config["SECRET_KEY"] = "database-outage-test-secret"
+        with patch.object(
+            admin,
+            "connect_database",
+            side_effect=DatabaseUnavailableError("simulated database outage"),
+        ):
+            response = app_module.app.test_client().get("/blog")
+
+        self.assertEqual(response.status_code, 503)
+        self.assertIn(b"database is temporarily unavailable", response.data)
+        self.assertEqual(response.headers["Retry-After"], "30")
+        self.assertIn("X-Error-ID", response.headers)
+
+    def test_student_record_api_returns_json_503_during_database_outage(self):
+        import app as app_module
+
+        app_module.app.config["SECRET_KEY"] = "database-outage-test-secret"
+        client = app_module.app.test_client()
+        with client.session_transaction() as current_session:
+            current_session["student_id"] = 1
+
+        with patch.object(
+            admin,
+            "connect_database",
+            side_effect=DatabaseUnavailableError("simulated database outage"),
+        ):
+            response = client.get("/student/records/cgpa")
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.get_json()["error"], "The database is temporarily unavailable. Please try again shortly.")
+        self.assertIn("incident_id", response.get_json())
+
+    def test_email_network_failure_does_not_break_calculator(self):
+        import app as app_module
+        import student_auth
+
+        with patch.dict(
+            os.environ,
+            {
+                "BREVO_API_KEY": "test-api-key",
+                "EMAIL_FROM": "verified@example.test",
+            },
+        ), patch.object(
+            student_auth.requests,
+            "post",
+            side_effect=student_auth.requests.ConnectionError("offline"),
+        ):
+            with self.assertRaises(student_auth.EmailDeliveryError):
+                student_auth.send_verification_email(
+                    "student@example.test",
+                    "123456",
+                )
+
+            response = app_module.app.test_client().post(
+                "/calculate-gpa",
+                json={"gpaCourses": [{"unit": 3, "grade": "A"}]},
+            )
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_local_postgres_startup_skips_schema_initialization(self):
+        app = Flask("read-only-postgres-startup-test")
+
+        with patch.dict(
+            os.environ,
+            {"DATABASE_URL": "postgresql://example/database"},
+        ), patch.object(admin, "connect_database") as connect:
+            admin.initialize_database(app, initialize_schema=False)
+
+        self.assertEqual(
+            app.config["DATABASE_URL"],
+            "postgresql://example/database",
+        )
+        connect.assert_not_called()
+
     def test_calculator_url_aliases_return_public_pages(self):
         import app as app_module
 
@@ -58,6 +220,71 @@ class DatabaseInitializationTests(unittest.TestCase):
             response = client.get(path)
             self.assertEqual(response.status_code, 200, path)
             self.assertIn(b"<html", response.data.lower(), path)
+
+    def test_misspelled_gpa_calculator_alias_redirects_safely(self):
+        import app as app_module
+
+        client = app_module.app.test_client()
+        response = client.get("/gpa-calcuator")
+
+        self.assertEqual(response.status_code, 308)
+        self.assertTrue(response.headers["Location"].endswith("/gpa"))
+
+    def test_campuslink_preview_routes_and_assets_are_removed(self):
+        import app as app_module
+
+        client = app_module.app.test_client()
+        for path in (
+            "/campuslink/preview",
+            "/campuslink/preview/home",
+            "/campuslink/preview/gpa",
+            "/campuslink/preview/cgpa",
+            "/campuslink/preview/dashboard",
+            "/campuslink/preview/grade-predictor",
+            "/academic-tools",
+            "/academic-tools/home",
+            "/academic-tools/gpa",
+            "/academic-tools/cgpa",
+            "/academic-tools/dashboard",
+            "/academic-tools/grade-predictor",
+            "/static/campuslink.css",
+            "/static/campuslink-tokens.css",
+            "/static/campuslink_dashboard.js",
+            "/static/campuslink-nav.js",
+            "/static/campuslink_predictor.js",
+        ):
+            with self.subTest(path=path):
+                response = client.get(path)
+                self.assertEqual(response.status_code, 404, path)
+
+    def test_standalone_theme_and_academic_pages_work_without_integration_preview(self):
+        import app as app_module
+
+        client = app_module.app.test_client()
+        content = {
+            "site_name": "Test",
+            "site_tagline": "Test tools",
+            "home_heading": "Test heading",
+            "home_description": "Test description",
+            "announcement": "",
+            "footer_text": "",
+            "footer_bible_verse": "",
+            "footer_bible_reference": "",
+            "footer_bible_verse_visible": "0",
+        }
+        with patch.object(app_module, "get_content", return_value=content):
+            for path in ("/", "/gpa", "/cgpa", "/grade-predictor", "/faq"):
+                response = client.get(path)
+                self.assertEqual(response.status_code, 200, path)
+                self.assertIn(b"standalone-theme.css", response.data, path)
+
+            for path in ("/gpa", "/cgpa", "/grade-predictor"):
+                response = client.get(path)
+                self.assertEqual(response.status_code, 200, path)
+
+            dashboard = client.get("/dashboard")
+            self.assertEqual(dashboard.status_code, 302)
+            self.assertIn("/student/login", dashboard.headers["Location"])
 
     def test_public_requests_increment_page_view_totals(self):
         import app as app_module

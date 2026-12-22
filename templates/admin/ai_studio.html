@@ -1,0 +1,205 @@
+{% extends "admin/base.html" %}
+{% block title %}AI Video Studio{% endblock %}
+{% block body_class %}ai-studio-admin{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='ai-studio.css') }}" />
+{% endblock %}
+{% block content %}
+<div class="ai-studio">
+  <section class="page-heading ai-studio-heading">
+    <div>
+      <p class="eyebrow">ADMIN CONTENT WORKSPACE</p>
+      <h1>AI Video Studio</h1>
+      <p>Prepare scripts, review educational videos, and manage private content drafts.</p>
+    </div>
+    <span class="studio-status"><span aria-hidden="true"></span> Live generation unavailable</span>
+  </section>
+
+  <section class="studio-overview" aria-label="Studio overview">
+    <article class="studio-stat">
+      <span class="studio-stat-icon" aria-hidden="true"><i class="fa-solid fa-film"></i></span>
+      <div><span>Video library</span><strong>{{ videos|length }}</strong></div>
+    </article>
+    <article class="studio-stat">
+      <span class="studio-stat-icon" aria-hidden="true"><i class="fa-solid fa-file-lines"></i></span>
+      <div><span>Saved scripts</span><strong>{{ scripts|length }}</strong></div>
+    </article>
+    <article class="studio-stat">
+      <span class="studio-stat-icon" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span>
+      <div><span>Approved videos</span><strong>{{ videos|selectattr('status', 'equalto', 'approved')|list|length }}</strong></div>
+    </article>
+  </section>
+
+  {% if not storage_enabled %}
+  <div class="studio-notice" role="status">
+    <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+    <p>Private video storage is disabled. Configure Cloudflare R2 credentials and select the R2 backend for persistent uploads, or explicitly enable local storage in development. There is no public-storage fallback.</p>
+  </div>
+  {% else %}
+  <div class="studio-notice" role="status">
+    <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+    {% if storage_backend == 'r2' %}
+    <p>Videos are stored in the configured private Cloudflare R2 bucket. Playback uses short-lived signed URLs. Drafts and approved videos stay private; only lessons explicitly published by an administrator appear to students.</p>
+    {% else %}
+    <p>This development instance stores videos privately under its local instance folder. Content stays admin-only, including after approval. Do not use this local store on Vercel.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div class="studio-workspace">
+    <section class="panel studio-panel" aria-labelledby="script-editor-title">
+      <div class="studio-panel-heading">
+        <div>
+          <p class="studio-kicker">SCRIPT WORKSPACE</p>
+          <h2 id="script-editor-title">Script editor</h2>
+        </div>
+        <span class="studio-chip">Drafts</span>
+      </div>
+      <form method="post" action="{{ url_for('ai_studio.save_script') }}" class="studio-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <label for="script-title">Script title</label>
+        <input id="script-title" name="title" maxlength="120" placeholder="e.g. Understanding weighted averages" required {% if not storage_enabled %}disabled{% endif %} />
+        <label for="script-body">Script or outline</label>
+        <textarea id="script-body" name="script" rows="9" maxlength="{{ max_script_chars }}" placeholder="Write an educational explanation or promotional script…" required {% if not storage_enabled %}disabled{% endif %}></textarea>
+        <div class="studio-form-footer">
+          <span>Up to {{ max_script_chars }} characters. Saved locally; not sent to an AI service.</span>
+          <button class="button button-primary studio-primary" type="submit" {% if not storage_enabled %}disabled{% endif %}>Save script draft</button>
+        </div>
+      </form>
+      {% if scripts %}
+      <div class="saved-scripts">
+        <h3>Saved scripts</h3>
+        {% for script in scripts %}
+        <details>
+          <summary>{{ script.title }} <time>{{ script.updated_at[:10] }}</time></summary>
+          <form method="post" action="{{ url_for('ai_studio.update_script', script_id=script.script_id) }}" class="studio-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <label>Script title<input name="title" maxlength="120" value="{{ script.title }}" required /></label>
+            <label>Script or outline<textarea name="script" rows="8" maxlength="{{ max_script_chars }}" required>{{ script.script }}</textarea></label>
+            <button type="submit" class="button button-quiet">Update script</button>
+          </form>
+          <form method="post" action="{{ url_for('ai_studio.delete_script', script_id=script.script_id) }}"
+                onsubmit="return confirm('Permanently delete this script draft?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit" class="button button-quiet studio-delete">Delete script draft</button>
+          </form>
+        </details>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="panel studio-panel" aria-labelledby="upload-title">
+      <div class="studio-panel-heading">
+        <div>
+          <p class="studio-kicker">EDUCATIONAL VIDEO LIBRARY</p>
+          <h2 id="upload-title">Add a video</h2>
+        </div>
+        <span class="studio-chip">Private by default</span>
+      </div>
+      <form method="post" action="{{ url_for('ai_studio.upload_video') }}" enctype="multipart/form-data" class="studio-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <label class="studio-file-picker" for="video-file">
+          <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+          <strong>Choose an MP4 or WebM video</strong>
+          <span>Maximum 25 MiB. Files are inspected before saving.</span>
+          <input id="video-file" name="video" type="file" accept=".mp4,.webm,video/mp4,video/webm" required {% if not storage_enabled %}disabled{% endif %} />
+        </label>
+        <video class="studio-upload-preview" controls hidden aria-label="Selected video preview"></video>
+        <div class="studio-form-footer">
+          <span>Uploads are drafts until reviewed and approved.</span>
+          <button class="button button-primary studio-primary" type="submit" {% if not storage_enabled %}disabled{% endif %}>Upload private draft</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <section class="panel studio-panel studio-library" aria-labelledby="library-title">
+    <div class="studio-panel-heading">
+      <div>
+        <p class="studio-kicker">REVIEW WORKFLOW</p>
+        <h2 id="library-title">Video library</h2>
+      </div>
+      <a class="studio-text-link" href="{{ url_for('ai_studio.history') }}">Generation history <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    {% if videos %}
+    <div class="video-grid">
+      {% for video in videos %}
+      <article class="video-card">
+        <video controls preload="metadata" src="{{ url_for('ai_studio.preview_video', asset_id=video.asset_id) }}" aria-label="Preview: {{ video.title }}"></video>
+        <div class="video-card-content">
+          <div class="video-card-title">
+            <h3>{{ video.title }}</h3>
+            <span class="video-state video-state-{{ video.status }}">{{ video.status|title }}</span>
+          </div>
+          <p>{{ video.original_name }} · {{ (video.size_bytes / 1048576)|round(1) }} MB</p>
+          <time datetime="{{ video.created_at }}">Added {{ video.created_at[:10] }}</time>
+          {% if video.status == 'draft' %}
+          <form method="post" action="{{ url_for('ai_studio.approve_video', asset_id=video.asset_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit" class="button button-quiet studio-approve">Approve video</button>
+          </form>
+          {% endif %}
+          <details class="lesson-editor">
+            <summary>{{ "Edit lesson" if video.lesson_title else "Prepare lesson" }}</summary>
+            <form method="post" action="{{ url_for('ai_studio.save_lesson', asset_id=video.asset_id) }}" class="studio-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <label>Lesson title<input name="lesson_title" maxlength="120" value="{{ video.lesson_title or video.title }}" required /></label>
+              <label>Description<textarea name="description" rows="2" maxlength="2000">{{ video.description or "" }}</textarea></label>
+              <label>Summary<textarea name="summary" rows="2" maxlength="2000">{{ video.summary or "" }}</textarea></label>
+              <label>Learning objectives<textarea name="objectives" rows="3" maxlength="6200" placeholder="One objective per line">{% if video.objectives %}{% for objective in video.objectives %}{{ objective }}{% if not loop.last %}&#10;{% endif %}{% endfor %}{% endif %}</textarea></label>
+              <label>Subject<input name="subject" maxlength="100" value="{{ video.subject or '' }}" /></label>
+              <label>Category<input name="category" maxlength="100" value="{{ video.category or '' }}" /></label>
+              <label>Learning path<input name="learning_path" maxlength="120" value="{{ video.learning_path or '' }}" /></label>
+              <button type="submit" class="button button-quiet">Save lesson details</button>
+            </form>
+            <form method="post" action="{{ url_for('ai_studio.save_quiz', asset_id=video.asset_id) }}" class="studio-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <label>Quiz questions (JSON)
+                <textarea name="questions" rows="6" required placeholder='[{"question":"What is CGPA?","options":["Average","Total units"],"answer":0,"explanation":"CGPA is a cumulative average."}]'>{{ video.quiz_json or "" }}</textarea>
+              </label>
+              <button type="submit" class="button button-quiet">Save quiz</button>
+            </form>
+            {% if video.status == 'approved' and video.lesson_title and video.lesson_status != 'published' %}
+            <form method="post" action="{{ url_for('ai_studio.publish_lesson', asset_id=video.asset_id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button type="submit" class="button button-primary studio-primary">Publish to AI Learning</button>
+            </form>
+            {% elif video.status == 'published' %}
+            <form method="post" action="{{ url_for('ai_studio.return_to_draft', asset_id=video.asset_id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button type="submit" class="button button-quiet">Unpublish lesson</button>
+            </form>
+            {% endif %}
+          </details>
+          <form method="post" action="{{ url_for('ai_studio.delete_video', asset_id=video.asset_id) }}"
+                onsubmit="return confirm('Permanently delete this video, lesson, quiz, and progress?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit" class="button button-quiet studio-delete">Delete video and lesson</button>
+          </form>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="studio-empty">
+      <span class="studio-empty-icon"><i class="fa-solid fa-photo-film" aria-hidden="true"></i></span>
+      <h3>Your video library is empty</h3>
+      <p>Upload an educational or promotional video to create a private draft for review.</p>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="studio-generation-callout" aria-label="Generation availability">
+    <span><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></span>
+    <div>
+      <h2>AI generation is not enabled</h2>
+      <p>No provider is connected and no generation records are created. This foundation supports script preparation and private video review only.</p>
+    </div>
+    <a class="button button-quiet" href="{{ url_for('ai_studio.history') }}">View history status</a>
+  </section>
+</div>
+{% endblock %}
+{% block scripts_extra %}
+<script src="{{ url_for('static', filename='ai-studio.js') }}" defer></script>
+{% endblock %}

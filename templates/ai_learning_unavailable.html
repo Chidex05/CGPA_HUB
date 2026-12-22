@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Learning unavailable | CGPA Hub</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='ai-learning.css') }}">
+</head>
+<body>
+  <header class="learning-header">
+    <a class="learning-brand" href="{{ url_for('dashboard') }}">CGPA <span>Hub</span></a>
+    <nav aria-label="Main navigation">
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('ai_learning.dashboard') }}" aria-current="page">AI Learning</a>
+    </nav>
+  </header>
+  <main class="learning-main">
+    <section class="learning-empty learning-empty-featured" role="status">
+      <span class="learning-empty-icon" aria-hidden="true"><i class="fa-solid fa-book-open"></i></span>
+      <p class="learning-kicker">TEMPORARILY UNAVAILABLE</p>
+      <h1>AI Learning is getting ready</h1>
+      <p>The learning library is not available yet. Please try again later or contact your administrator.</p>
+      <a class="learning-button" href="{{ url_for('dashboard') }}">Return to dashboard</a>
+    </section>
+  </main>
+</body>
+</html>

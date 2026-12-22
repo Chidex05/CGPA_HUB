@@ -9,6 +9,12 @@ from datetime import datetime, timedelta, timezone
 import requests
 from werkzeug.security import generate_password_hash, check_password_hash
 
+from database import DatabaseUnavailableError
+
+
+class EmailDeliveryError(RuntimeError):
+    """Raised when the configured email service cannot accept a message."""
+
 
 # --------------------------------------------------
 # GENERAL UTILITIES
@@ -91,25 +97,8 @@ def register_student(db, full_name, email, password):
             "email": email
         }
 
-    except Exception:
-        db.rollback()
-
-        return {
-            "success": False,
-            "message": "Unable to create account. This email may already be registered."
-        }
-
-        row = cursor.fetchone()
-        student_id = row["id"]
-
-        db.commit()
-
-        return {
-            "success": True,
-            "student_id": student_id,
-            "email": email
-        }
-
+    except DatabaseUnavailableError:
+        raise
     except Exception:
         db.rollback()
 
@@ -132,7 +121,7 @@ def hash_verification_code(code, secret_key):
         code.encode(),
         hashlib.sha256
     ).hexdigest()
-    
+
 def utc_now():
     return datetime.now(timezone.utc)
 
@@ -175,19 +164,59 @@ def create_verification_code(db, student_id, secret_key):
         raise
 
 
-def send_verification_email(email, code, allow_dev_mode=False):
-    api_key = os.environ.get("BREVO_API_KEY")
-    sender = os.environ.get("EMAIL_FROM")
-    if not api_key or not sender:
-        raise RuntimeError("Brevo Email service configuration is missing.")
+def _brevo_credentials():
+    api_key = os.environ.get("BREVO_API_KEY", "").strip()
+    sender = os.environ.get("EMAIL_FROM", "").strip()
+    missing = [
+        name
+        for name, value in (
+            ("BREVO_API_KEY", api_key),
+            ("EMAIL_FROM", sender),
+        )
+        if not value
+    ]
+    if missing:
+        raise EmailDeliveryError(
+            "Email delivery is not configured. Missing required environment "
+            f"variables: {', '.join(missing)}."
+        )
+    return api_key, sender
 
-    response = requests.post(
-        "https://api.brevo.com/v3/smtp/email",
-        headers={
-            "api-key": api_key,
-            "Content-Type": "application/json"
-        },
-        json={
+
+def _send_brevo_email(api_key, payload):
+    try:
+        response = requests.post(
+            "https://api.brevo.com/v3/smtp/email",
+            headers={
+                "api-key": api_key,
+                "Content-Type": "application/json"
+            },
+            json=payload,
+            timeout=20,
+        )
+        response.raise_for_status()
+    except requests.RequestException as error:
+        response = getattr(error, "response", None)
+        status_code = getattr(response, "status_code", None)
+
+        if status_code:
+            raise EmailDeliveryError(
+                f"Brevo rejected the request (HTTP {status_code})."
+            ) from None
+
+        raise EmailDeliveryError(
+            "Email service is temporarily unavailable "
+            f"({type(error).__name__})."
+        ) from None
+    return True
+
+
+def send_verification_email(email, code, allow_dev_mode=False):
+    api_key, sender = _brevo_credentials()
+
+    return _send_brevo_email(
+        api_key,
+        {
             "sender":{"email": sender
                       },
             "to": [
@@ -200,27 +229,15 @@ def send_verification_email(email, code, allow_dev_mode=False):
                 "If you did not request this, ignore this email."
             )
         },
-        timeout=20
     )
-
-    response.raise_for_status()
-    return True
 
 
 def send_newsletter_email(email, subject, html_content):
-    api_key = os.environ.get("BREVO_API_KEY")
-    sender = os.environ.get("EMAIL_FROM")
+    api_key, sender = _brevo_credentials()
 
-    if not api_key or not sender:
-        raise RuntimeError("Brevo email configuration is missing.")
-
-    response = requests.post(
-        "https://api.brevo.com/v3/smtp/email",
-        headers={
-            "api-key": api_key,
-            "Content-Type": "application/json"
-        },
-        json={
+    return _send_brevo_email(
+        api_key,
+        {
             "sender": {
                 "email": sender
             },
@@ -229,12 +246,8 @@ def send_newsletter_email(email, subject, html_content):
             ],
             "subject": subject,
             "htmlContent": html_content
-        },
-        timeout=20
+        }
     )
-
-    response.raise_for_status()
-    return True
 
 
 

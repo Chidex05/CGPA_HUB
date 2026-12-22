@@ -14,7 +14,7 @@
   width: 100%;
   box-sizing: border-box;
   font-family:san-serif;
-  
+
 }
 
 /* Individual Form Group Elements */
@@ -58,7 +58,7 @@
   padding: 18px;
   border-radius: 8px;
   background: rgba(139, 77, 255, 0.08);
-  border: 1px dashed #8b4dff;
+  border: 1px dashed #3B82F6;
   text-align: center;
   box-sizing: border-box;
   animation: fadeInGoal 0.4s ease-out;
@@ -82,7 +82,7 @@
   color: #858dbd;
   font-size: 12px;
   line-height: 1.4;
-  
+
 }
 .dash-action-btn{
     background-color: #7209b7;
@@ -94,7 +94,7 @@
     font-size: 16px;
     border: none;
     margin: auto;
-    
+
 
 }
 
@@ -117,7 +117,7 @@
     padding: 14px;
     font-size: 16px; /* Prevents auto-zoom scaling bugs on mobile safari browsers */
   }
-   
+
   .goal-result-box h3 {
     font-size: 24px;
   }
@@ -138,4 +138,9 @@
     width: 100%;
   }
 
+}
+/* CGPA HUB public theme refinement: blue accents, accessible focus states */
+:where(input, select, textarea, button, a):focus-visible {
+  outline: 3px solid #60A5FA;
+  outline-offset: 2px;
 }

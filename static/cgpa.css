@@ -25,7 +25,7 @@
     display: block;
     width: 70px;
     height: 3px;
-    background: #7C3AED;
+    background: #2563EB;
     border-radius: 5px;
 }
 .gpa-image{
@@ -63,9 +63,9 @@
     height: 53px;
     border-radius: 20px;
     background: linear-gradient(
-        90deg, 
-        #C084FC,
-        #7C3AED
+        90deg,
+        #60A5FA,
+        #2563EB
     );
     z-index: 1;
 }
@@ -77,10 +77,10 @@
       align-items: start;
       width: 90%;
       margin: auto;
-    
+
 }
 .cgpa-hero{
-    
+
     border: 1px solid #373d83;
     height: 30vh;
     border-radius: 10px;
@@ -109,7 +109,7 @@
      border: 3px solid  #343778;
     height: 90vh;
     border-radius: 10px;
-    
+
 }
 .summary-item{
     gap: 10px;
@@ -122,7 +122,7 @@
 }
 .result-box{
 
-      text-align: center; 
+      text-align: center;
       font-size: 20px;
 }
 .result-box h3{
@@ -150,7 +150,7 @@
         border: 1px solid #343778;
         padding: 30px;
         border-radius: 7px;
-   
+
 }
 .course-heading{
     gap: 10px;
@@ -192,8 +192,8 @@
     padding: 15px 50px;
     background: linear-gradient(
         120deg,
-        #8b4dff,
-        #5b32e5
+        #3B82F6,
+        #1D4ED8
     );
     color: white;
     border: none;
@@ -218,7 +218,7 @@
 
 table{
     border-collapse: collapse;
-  
+
 }
 thead{
     background: #1c245b;
@@ -247,14 +247,14 @@ th{
 
 
 
-    
+
 
 .quote{
     margin-top: 15em;
     text-align: center;
      border: 1px solid #373080;
      border-top: 2px solid #29295f;
-     font-size: 13px;    
+     font-size: 13px;
 }
 
 
@@ -270,24 +270,24 @@ th{
     width: 95%;
     margin: auto;
   }
-  
+
   .menu-toggle {
-    display: block !important; 
+    display: block !important;
     color: white;
     padding: 8px 14px;
     border-radius: 6px;
-    order: 2; 
+    order: 2;
   }
 
   .fa-moon {
-    order: 3; 
+    order: 3;
   }
-  
+
   #nav-bar .main-nav {
-    display: none; 
+    display: none;
     flex-direction: column;
     width: 100%;
-    order: 4; 
+    order: 4;
     margin-top: 15px;
     gap: 8px;
   }
@@ -306,14 +306,14 @@ th{
   }
 .main-cgpa {
     display: grid ;
-    grid-template-columns:minmax(0, 1fr) minmax(0, 1fr) ; 
+    grid-template-columns:minmax(0, 1fr) minmax(0, 1fr) ;
     width: 95% ;
     margin: 20px auto ;
     align-items: start ;
   }
 
   .control-div {
-    display: contents !important; 
+    display: contents !important;
   }
 
 
@@ -321,8 +321,8 @@ th{
     grid-column: 1 ;
     grid-row: 1;
     width: 100% !important;
-  
-    height: auto !important; 
+
+    height: auto !important;
   }
 
   .card {
@@ -330,54 +330,54 @@ th{
     grid-row: 2 !important;
     width: 100% !important;
     box-sizing: border-box !important;
-    height: auto ; 
-  } 
- 
+    height: auto ;
+  }
+
   .form-row {
     display: flex !important;
-    flex-direction: column !important; 
-    align-items: flex-start !important; 
+    flex-direction: column !important;
+    align-items: flex-start !important;
     gap: 15px !important;
     padding: 20px 20px 20px 30px !important;
-    width: 100% !important; 
+    width: 100% !important;
     box-sizing: border-box !important;
-  } 
- 
+  }
+
   .form-group {
     display: flex !important;
     flex-direction: column !important;
     align-items: flex-start !important;
     width: 100% !important;
     box-sizing: border-box !important;
-  }  
+  }
 
     .form-group input,
   .form-group select {
     display: block !important;
-    width: 100% !important; 
+    width: 100% !important;
     padding: 12px 20px !important;
     box-sizing: border-box !important;
-  } 
+  }
 
    .btn {
     width: auto !important;
 
-    margin: auto ; 
+    margin: auto ;
     box-sizing: border-box !important;
-  } 
+  }
 
    table {
     width: 100% !important;
-  } 
+  }
 
   th, td {
     padding: 5px!important;
   }
   .btn{
     text-align: center;
-  } 
+  }
 }
-   
+
 
 @media screen and (max-width: 768px) {
   br {
@@ -400,7 +400,7 @@ th{
   }
 
   .menu-toggle {
-    display: block !important; 
+    display: block !important;
     color: white;
     padding: 8px 14px;
     border-radius: 6px;
@@ -408,14 +408,14 @@ th{
   }
 
   .fa-moon {
-    order: 3; 
+    order: 3;
   }
 
   #nav-bar .main-nav {
-    display: none; 
+    display: none;
     flex-direction: column;
     width: 100%;
-    order: 4; 
+    order: 4;
     margin-top: 15px;
     gap: 8px;
   }
@@ -434,33 +434,33 @@ th{
 
 
   .main-cgpa {
-    grid-template-columns: 1fr; 
+    grid-template-columns: 1fr;
     width: 95%;
     gap: 30px;
   }
 
   .cgpa-hero {
-    height: auto; 
+    height: auto;
     padding: 20px;
   }
   .form-group #choose-semester,
   .form-group input,
   .form-group select {
-    width: 100% !important; 
+    width: 100% !important;
     padding: 12px 20px;
-    font-size: 16px; 
+    font-size: 16px;
   }
   .form-row {
-    grid-template-columns: 1fr; 
+    grid-template-columns: 1fr;
     gap: 15px;
   }
   .btn {
-    width: 100%; 
+    width: 100%;
     padding: 15px 25px;
   }
 
   .summary-card {
-    height: auto; 
+    height: auto;
     padding: 20px;
   }
   .summary-card .small-text {
@@ -470,19 +470,19 @@ th{
   }
   .table-wrap {
     width: 100%;
-    overflow-x: auto; 
+    overflow-x: auto;
     margin-top: 20px;
   }
   table {
     width: 100%;
-    min-width: 600px; 
+    min-width: 600px;
   }
   th, td {
-    padding: 12px 20px; 
+    padding: 12px 20px;
   }
 }
 
- 
+
 @media screen and (max-width: 430px) {
   * {
     box-sizing: border-box !important;
@@ -509,11 +509,11 @@ th{
 
 
   .main-cgpa {
-    width: 95% !important; 
+    width: 95% !important;
     margin: 15px auto !important;
     gap: 20px !important;
     display: flex !important;
-    flex-direction: column !important; 
+    flex-direction: column !important;
   }
    .hero-text{
     font-size: 13px;
@@ -525,16 +525,16 @@ th{
     gap: 20px !important;
   }
 
-  
-  .card, 
-  .summary-card, 
-  .table-wrap, 
+
+  .card,
+  .summary-card,
+  .table-wrap,
   .cgpa-hero {
     width: 100% !important;
     max-width: 100% !important;
     padding: 15px !important;
     border-radius: 8px !important;
-    height: auto !important; 
+    height: auto !important;
   }
 
   .form-group input,
@@ -563,7 +563,7 @@ th{
 
   .table-wrap {
     width: 100%;
-    overflow-x: hidden !important; 
+    overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch;
   }
 
@@ -590,8 +590,8 @@ th{
     flex-shrink: 0;
     object-fit: contain;
   }
- 
-} 
+
+}
 
 
 
@@ -603,6 +603,12 @@ th{
 
 
 
-    
 
 
+
+
+/* CGPA HUB public theme refinement: blue accents, accessible focus states */
+:where(input, select, textarea, button, a):focus-visible {
+  outline: 3px solid #60A5FA;
+  outline-offset: 2px;
+}

@@ -1,0 +1,23 @@
+{% extends "admin/base.html" %}
+{% block title %}AI Studio history{% endblock %}
+{% block body_class %}ai-studio-admin{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='ai-studio.css') }}" />
+{% endblock %}
+{% block content %}
+<div class="ai-studio">
+  <section class="page-heading ai-studio-heading">
+    <div>
+      <p class="eyebrow">ADMIN CONTENT WORKSPACE</p>
+      <h1>Generation history</h1>
+      <p>Review the status of AI video generation for this workspace.</p>
+    </div>
+    <a class="button button-quiet" href="{{ url_for('ai_studio.index') }}">Back to Studio</a>
+  </section>
+  <section class="panel studio-empty studio-history-empty">
+    <span class="studio-empty-icon"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i></span>
+    <h2>Live generation is not enabled</h2>
+    <p>No AI video provider is connected. No generation jobs or placeholder history records have been created.</p>
+  </section>
+</div>
+{% endblock %}

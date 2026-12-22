@@ -8,14 +8,13 @@
         gtag('js', new Date());
         gtag('config', 'G-HCTF51D4DP');
      </script>
-         
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <title>{{ content.site_name }}</title>
     <link rel="stylesheet" href="{{url_for('static', filename='css/all.min.css')}}">
-    
     <link rel="stylesheet" href="{{url_for('static', filename='style.css')}}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='standalone-theme.css') }}">
 </head>
 <body class="background">
     {% with messages = get_flashed_messages(with_categories=true) %}
@@ -26,13 +25,13 @@
     {% endfor %}
 {% endwith %}
 
-  
-    <div id="nav-bar">
+
+    <div id="nav-bar" class="site-header">
       <div class="logo">
          <h2>
         <i class="fa-solid fa-graduation-cap"></i>{{ content.site_name }}</h2>
          <small>{{ content.site_tagline }}</small>
-      </div> 
+      </div>
       <button class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav">
          <i class="fa-solid fa-bars"></i>
       </button>
@@ -48,12 +47,11 @@
 
 
         <a href="{{ url_for('blog') }}"> <i class="fa-solid fa-newspaper"></i>Articles</a>
-       
+
       </nav>
-         <i class="fa-solid fa-moon moon"></i>
          </div>
-      
-   
+
+
 
   {% if content.announcement %}
   <p class="site-announcement"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> {{ content.announcement }}</p>
@@ -65,14 +63,14 @@
         <p>{{ content.home_description }}</p>
          <div class="hero-buttons">
             <a href="/gpa-calculator" class="btn-primary">calculate GPA</a>
-            <a href="/cgpa-calculator" class="btn-secondary">calculate CGPA</a> 
+            <a href="/cgpa-calculator" class="btn-secondary">calculate CGPA</a>
          </div>
        </div>
-          
+
          <div class="hero-image">
               <img src="/static/Images/books1.png" alt="">
-              
-          
+
+
          <p class="badge2">Better <br>
             Grades <br>
              Bigger <br>
@@ -86,18 +84,18 @@
 
   <section class="cards">
     <div class="calculator">
-        <a href="gpa-calcuator" class="feature-card-link"> 
+        <a href="{{ url_for('gpa') }}" class="feature-card-link">
           <div class="left-gpa">
-            <div class="icon-box">             
+            <div class="icon-box">
                <i class="fa-solid fa-calculator "></i>
             </div>
             <div class="card-text">
-              
+
                <h3> GPA Calculator</h3>
                <p>Calculate Your Grade Point Average(GPA) for <br>
                   the current semester with ease</p>
             </div>
-              <i class="fas fa-arrow-right arrow-right arrow"></i> 
+              <i class="fas fa-arrow-right arrow-right arrow"></i>
 
           </div>
 
@@ -105,9 +103,9 @@
 
 
 
-        <a href="cgpa-calculator" class="feature-card-link">
+        <a href="{{ url_for('cgpa') }}" class="feature-card-link">
           <div class="right-cgpa">
-             <div class="icon-box">             
+             <div class="icon-box">
                <i class="fa-solid fa-chart-column"></i>
              </div>
              <div class="card-text">
@@ -117,7 +115,7 @@
              </div>
             <i class="fas fa-arrow-right arrow "></i>
           </div>
-        </a>    
+        </a>
        </div>
   </section>
   <section class="choose-us">
@@ -138,7 +136,7 @@
               <div class="feature-text">
                  <h3>Fast $ Accurate</h3>
                  <p>Get reliable results in seconds </p>
-              </div>        
+              </div>
            </div>
            <div class="feature-card">
               <div class="icon-container">
@@ -148,7 +146,7 @@
                 <h3>Mobile Friendly</h3>
                 <p>Use it anywhere on any device </p>
              </div>
-              
+
             </div>
 
             <div class="feature-card">
@@ -159,9 +157,9 @@
                   <h3>Multiple Institutions</h3>
                    <p>Supports various Nigerian <br> universities(and more)</p>
                </div>
-              
+
               </div>
-    
+
             <div class="feature-card">
                <div class="icon-container">
                    <i class="fa-solid fa-book-open book"></i>
@@ -169,9 +167,9 @@
               <div class="feature-text">
                   <h3>Helpful Resources</h3>
               </div>
-              
+
             </div>
-        </div>  
+        </div>
      </div>
 
   </section>
@@ -179,26 +177,26 @@
     <div class="stat-item item">
       <i class="fa fa-solid fa-users"></i>
       <div class="stat-text">
-         <h3>10K+</h3>
+         <h3>100+</h3>
          <p>Students</p>
       </div>
 
     </div>
 
     <div class="stat-item">
-        <i class="fa-solid fa-landmark"></i> 
+        <i class="fa-solid fa-landmark"></i>
         <div class="stat-text">
-            <h3>20+ </h3>
+            <h3>2 </h3>
             <p>Institutions</p>
         </div>
     </div>
 
      <div class="stat-item">
          <i class="fa-regular fa-star"></i>
-         <div class="stat-text">  
+         <div class="stat-text">
             <h3>99% </h3>
             <p>Accuracy Rate</p>
-         </div>        
+         </div>
      </div>
      <div class="stat-message">
             <h3>Your Goals</h3>
@@ -297,31 +295,31 @@
 
 </section>
 
-    <div id="nav-bar">
+    <div id="nav-bar" class="site-footer">
       <div class="logo">
-         <h2>      
+         <h2>
         <i class="fa-solid fa-graduation-cap"></i>{{ content.site_name }}</h2>
          <small>{{ content.site_tagline }}</small>
          <p>Empowering Nigerian students with accurate <br>
          GPA and CGPA calculation tools, academic <br>
       resources and planning support</p>
 
-    
-      </div> 
- 
+
+      </div>
+
       <div class="footer-nav">
          <div class="calculator-nav">
             <h2>Calculators</h2>
-            <a href="gpa-calculator">GPA Calculator</a>
+            <a href="{{ url_for('gpa') }}">GPA Calculator</a>
             <a href="{{url_for('cgpa')}}">CGPA Calculator</a>
-            <a href="{{ url_for('dashboard') }}">Grade predictor</a>
+            <a href="{{ url_for('grade_predictor') }}">Grade Predictor</a>
          </div>
- 
+
 
       <div class="resources-nav">
          <h2>Resources</h2>
          <a href="{{ url_for('blog') }}">Articles</a>
-         <a href="#">FaQ</a>
+         <a href="{{ url_for('faq') }}">FAQ</a>
       </div>
 
    </div>
@@ -333,10 +331,10 @@
     <p>Get scholarships, opportunities and student updates delivered to your inbox.</p>
 
     <form action="{{ url_for('admin.subscribe_newsletter') }}" method="POST">
-        <input 
-            type="email" 
-            name="email" 
-            placeholder="Enter your email address" 
+        <input
+            type="email"
+            name="email"
+            placeholder="Enter your email address"
             required
         >
         <button type="submit">Subscribe</button>
@@ -346,14 +344,14 @@
 
 
 
-   
 
-    
+
+
 
 
 {% include "footer_verse.html" %}
 <p class="site-footer-copy">{{ content.footer_text }}</p>
 <script src="{{url_for('static', filename='main.js')}}"></script>
-    
+
 </body>
 </html>

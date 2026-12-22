@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Learning | CGPA Hub</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='ai-learning.css') }}">
+</head>
+<body>
+  <header class="learning-header">
+    <a class="learning-brand" href="{{ url_for('dashboard') }}">CGPA <span>Hub</span></a>
+    <nav aria-label="Main navigation">
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('ai_learning.dashboard') }}" aria-current="page">AI Learning</a>
+      <form action="{{ url_for('student.logout') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Log out</button>
+      </form>
+    </nav>
+  </header>
+  <main class="learning-main">
+    <section class="learning-hero">
+      <div>
+        <p class="learning-kicker">YOUR ACADEMIC LEARNING SPACE</p>
+        <h1>Learn at your pace.<br><span>Grow with every lesson.</span></h1>
+        <p>Explore focused video lessons, follow learning paths and track your progress as you build confidence.</p>
+        <a class="learning-hero-link" href="#lesson-library">Explore lessons <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="learning-progress">
+        <span><strong>{{ completed_count }}</strong> lessons completed</span>
+        <span><strong>{{ in_progress_count }}</strong> in progress</span>
+      </div>
+    </section>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="learning-messages" role="status">
+          {% for category, message in messages %}<p>{{ message }}</p>{% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% if lessons %}
+    <section class="learning-highlights" aria-labelledby="learning-highlights-title">
+      <div class="learning-section-heading">
+        <div><p class="learning-kicker">A GOOD PLACE TO START</p><h2 id="learning-highlights-title">Featured lessons</h2></div>
+        <span>{{ lessons|length }} published lesson{{ "" if lessons|length == 1 else "s" }}</span>
+      </div>
+      <div class="learning-grid learning-featured-grid">
+        {% for item in featured_lessons %}
+        <article class="lesson-card featured-lesson-card">
+          <span class="lesson-card-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+          <p class="learning-kicker">{{ item.subject or "Learning" }}{% if item.category %} · {{ item.category }}{% endif %}</p>
+          <h3><a href="{{ url_for('ai_learning.lesson', lesson_id=item.lesson_id) }}">{{ item.title }}</a></h3>
+          <p>{{ item.summary or item.description or "A focused lesson for your academic journey." }}</p>
+          {% if item.learning_path %}<span class="lesson-path">{{ item.learning_path }}</span>{% endif %}
+          {% if item.completed_at %}<span class="lesson-complete">Completed</span>
+          {% elif item.progress_updated_at %}<span class="lesson-in-progress">In progress</span>{% endif %}
+          {% if item.completed_at %}
+          <a class="learning-button" href="{{ url_for('ai_learning.lesson', lesson_id=item.lesson_id) }}">Review lesson</a>
+          {% else %}
+          <form method="post" action="{{ url_for('ai_learning.start_lesson', lesson_id=item.lesson_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="learning-button" type="submit">{{ "Continue lesson" if item.progress_updated_at else "Start lesson" }}</button>
+          </form>
+          {% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+    <section id="lesson-library" class="learning-library" aria-label="Published lessons">
+      <div class="learning-section-heading">
+        <div><p class="learning-kicker">BROWSE THE LIBRARY</p><h2>All lessons</h2></div>
+      </div>
+      <div class="learning-filters" role="search">
+        <label class="learning-search">
+          <span class="visually-hidden">Search lessons</span>
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input type="search" data-lesson-search placeholder="Search lessons, subjects or topics" autocomplete="off">
+        </label>
+        <label>
+          <span class="visually-hidden">Filter by subject</span>
+          <select data-subject-filter>
+            <option value="">All subjects</option>
+            {% for subject in subjects %}<option value="{{ subject|lower }}">{{ subject }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>
+          <span class="visually-hidden">Filter by learning path</span>
+          <select data-path-filter>
+            <option value="">All learning paths</option>
+            {% for path in learning_paths %}<option value="{{ path|lower }}">{{ path }}</option>{% endfor %}
+          </select>
+        </label>
+      </div>
+      <div class="learning-grid">
+      {% for item in lessons %}
+      <article class="lesson-card" data-lesson-card
+               data-subject="{{ item.subject|lower }}" data-path="{{ item.learning_path|lower }}"
+               data-search="{{ (item.title ~ ' ' ~ item.description ~ ' ' ~ item.summary ~ ' ' ~ item.subject ~ ' ' ~ item.category ~ ' ' ~ item.learning_path)|lower }}">
+        <p class="learning-kicker">{{ item.subject or "Learning" }}{% if item.category %} · {{ item.category }}{% endif %}</p>
+        <h2><a href="{{ url_for('ai_learning.lesson', lesson_id=item.lesson_id) }}">{{ item.title }}</a></h2>
+        {% if item.learning_path %}<p class="lesson-path">{{ item.learning_path }}</p>{% endif %}
+        <p>{{ item.summary or item.description or "A focused lesson for your academic journey." }}</p>
+        {% if item.completed_at %}
+        <span class="lesson-complete">Completed</span>
+        <a class="learning-button" href="{{ url_for('ai_learning.lesson', lesson_id=item.lesson_id) }}">Review lesson</a>
+        {% else %}
+        {% if item.progress_updated_at %}<span class="lesson-in-progress">In progress</span>{% endif %}
+        <form method="post" action="{{ url_for('ai_learning.start_lesson', lesson_id=item.lesson_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="learning-button" type="submit">{{ "Continue lesson" if item.progress_updated_at else "Start lesson" }}</button>
+        </form>
+        {% endif %}
+      </article>
+      {% endfor %}
+      </div>
+      <p class="learning-empty filter-empty" data-filter-empty hidden>No lessons match those filters. Try another search or choose a different subject.</p>
+    </section>
+    {% else %}
+    <section class="learning-empty learning-empty-featured">
+      <span class="learning-empty-icon" aria-hidden="true"><i class="fa-solid fa-book-open"></i></span>
+      <p class="learning-kicker">YOUR LEARNING JOURNEY STARTS HERE</p>
+      <h2>Lessons are on their way</h2>
+      <p>There are no published lessons yet. Check back soon for new videos, learning paths and assessments.</p>
+    </section>
+    {% endif %}
+  </main>
+  <script src="{{ url_for('static', filename='ai-learning.js') }}" defer></script>
+</body>
+</html>

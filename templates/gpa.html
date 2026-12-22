@@ -14,20 +14,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GPA Calculator</title>
-    
+
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    
+
     <link rel="stylesheet" href="{{url_for('static', filename='css/all.min.css')}}">
-    
+
     <link rel="stylesheet" href="{{ url_for('static', filename='gpa.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='standalone-theme.css') }}">
 </head>
 <body class="background">
-     <div id="nav-bar">
+     <div id="nav-bar" class="site-header">
       <div class="logo">
          <h2>
         <i class="fa-solid fa-graduation-cap"></i>CGPA <span>Hub</span></h2>
          <small>Calculate . Track . Excel</small>
-      </div> 
+      </div>
       <button class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="main-nav">
          <i class="fa-solid fa-bars"></i>
       </button>
@@ -43,13 +44,13 @@
 
 
         <a href="{{ url_for('blog') }}"> <i class="fa-solid fa-newspaper"></i>Articles</a>
-       
+
       </nav>
          <i class="fa-solid fa-moon moon"></i>
          </div>
-      
 
-    
+
+
 
 <section>
     <div class="gpa-hero">
@@ -57,15 +58,15 @@
             <div class="icon-box">
               <i class="fa-solid fa-calculator"></i>
             </div>
-            <div class="hero-text">    
+            <div class="hero-text">
               <h1></i>GPA <span>Calculator</span></h1>
                <p> Calculate your Grade Points Average for the current semester. </p>
 
             </div>
 
-        </div>               
+        </div>
          <div class="gpa-image">
-            <img src="/static/Images/books2.png" alt="">          
+            <img src="/static/Images/books2.png" alt="">
         </div>
 
     </div>
@@ -76,8 +77,8 @@
 <main class="page-content">
    <section class="card">
     <div class="course-heading">
-      <div class="newspaper">    
-    </div> 
+      <div class="newspaper">
+    </div>
           <i class="fa-solid fa-newspaper"></i>
          <h2>Add Course</h2>
          <!-- <p>Enter your course details below and click "Add course" to include it in your list</p> -->
@@ -93,9 +94,14 @@
         <small>On the 4-point scale, E and F are 0 grade points.</small>
       </div>
 
-      <div class="form-group"> 
+      <div class="form-group">
         <label for="course code">Course Code</label>
         <input type="text" id="course-code" placeholder="e.g. POL301">
+      </div>
+
+      <div class="form-group">
+        <label for="course-title">Course Title</label>
+        <input type="text" id="course-title" placeholder="e.g. Political Theory">
       </div>
 
       <div class="form-group">
@@ -117,7 +123,7 @@
         </select>
       </div>
 
-      <button  type="button" id="add-course" class="btn">Add Course </button>  
+      <button  type="button" id="add-course" class="btn">Add Course </button>
     </div>
 
   </section>
@@ -144,13 +150,13 @@
     <p><i class="fa-solid fa-graduation-cap"></i> Your GPA</p> <br>
     <h3 id="gpa-result">0.00</h3>
   </div>
-  <p class="small-text">Your CGPA wll appear here once <br>
+  <p class="small-text">Your GPA will appear here once <br>
      you add courses and calculate</p>
- 
+
  </aside>
 
  <div class="courses-section">
-   
+
 <div class="table-wrap">
   <div class="course-heading">
           <i class="fa-solid fa-newspaper"></i>
@@ -181,7 +187,7 @@
 
  </div>
 
-  
+
 </main>
 
 
@@ -193,7 +199,7 @@
   {% include "footer_verse.html" %}
   <p>@ 2026 CGPA Hub. Your Academic Success, Our Priority. </p>
  </footer>
-    
+
 
 <script>
     window.STUDENT_CSRF_TOKEN = "{{ student_csrf_token() }}";
@@ -201,10 +207,10 @@
 
 <script src="{{url_for('static', filename='main.js')}}"></script>
 
-    
-   
+
+
 <script src="{{url_for('static', filename='main.js')}}"></script>
 
-    
+
 </body>
-</html>  
+</html>

@@ -3,7 +3,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  color: #d8b8ff;
+  color: #BFDBFE;
   font-size: 0.86rem;
   font-weight: 650;
   text-decoration: none;
@@ -31,7 +31,7 @@
   overflow: hidden;
   border: 1px solid rgba(192, 132, 252, 0.18);
   border-radius: 18px;
-  background: #20123b;
+  background: #14243D;
 }
 
 .article-cover img {
@@ -72,7 +72,7 @@
   overflow: hidden;
   border: 1px solid rgba(192, 132, 252, 0.18);
   border-radius: 14px;
-  background: #100a20;
+  background: #0B1728;
   aspect-ratio: 16 / 9;
 }
 
@@ -85,7 +85,7 @@
 .article-guidance-note {
   margin: 1.2rem 0;
   padding: 1rem 1.1rem;
-  border-left: 3px solid #a855f7;
+  border-left: 3px solid #3B82F6;
   border-radius: 0 10px 10px 0;
   background: rgba(124, 58, 237, 0.1);
   color: #c6bfd3;
@@ -171,4 +171,10 @@
   .article-header {
     padding-top: 1.6rem;
   }
+}
+
+/* CGPA HUB public theme refinement: blue accents, accessible focus states */
+:where(input, select, textarea, button, a):focus-visible {
+  outline: 3px solid #60A5FA;
+  outline-offset: 2px;
 }

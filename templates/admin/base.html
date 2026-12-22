@@ -6,8 +6,9 @@
     <title>{% block title %}Admin{% endblock %} | {{ content.site_name }} Admin</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/all.min.css') }}" />
     <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}" />
+    {% block head_extra %}{% endblock %}
   </head>
-  <body class="admin-body">
+  <body class="admin-body {% block body_class %}{% endblock %}">
     <aside class="admin-sidebar" id="admin-sidebar">
       <a class="admin-brand" href="{{ url_for('admin.dashboard') }}">
         <span class="brand-mark"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></span>
@@ -24,11 +25,17 @@
         <a href="{{ url_for('admin.analytics') }}" class="{% if request.endpoint == 'admin.analytics' %}is-active{% endif %}">
           <i class="fa-solid fa-chart-line" aria-hidden="true"></i> Site analytics
         </a>
+        <a href="{{ url_for('admin.newsletters') }}" class="{% if request.endpoint in ['admin.newsletters', 'admin.create_newsletter', 'admin.publish_newsletter'] %}is-active{% endif %}">
+          <i class="fa-solid fa-envelope" aria-hidden="true"></i> Newsletter management
+        </a>
         <a href="{{ url_for('admin.content_editor') }}" class="{% if request.endpoint == 'admin.content_editor' %}is-active{% endif %}">
           <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Site content
         </a>
         <a href="{{ url_for('admin.settings') }}" class="{% if request.endpoint == 'admin.settings' %}is-active{% endif %}">
           <i class="fa-solid fa-sliders" aria-hidden="true"></i> Website settings
+        </a>
+        <a href="/ai-studio" class="{% if request.path.startswith('/ai-studio') %}is-active{% endif %}">
+          <i class="fa-solid fa-clapperboard" aria-hidden="true"></i> AI Video Studio
         </a>
       </nav>
       <div class="sidebar-bottom">
@@ -64,39 +71,6 @@
       </main>
     </div>
     <script src="{{ url_for('static', filename='admin.js') }}"></script>
-  </body>@admin_bp.route("/newsletter/subscribe", methods=["POST"])
-def subscribe_newsletter():
-    email = request.form.get("email", "").strip().lower()
-
-    if not email or not re.fullmatch(
-        r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
-        email
-    ):
-        flash("Please enter a valid email address.", "error")
-        return redirect(url_for("home"))
-
-    db = get_db()
-
-    existing = db.execute(
-        "SELECT id, status FROM newsletter_subscribers WHERE email = ?",
-        (email,)
-    ).fetchone()
-
-    if existing:
-        flash("This email is already subscribed.", "info")
-        return redirect(url_for("home"))
-
-    token = secrets.token_urlsafe(32)
-
-    db.execute(
-        """
-        INSERT INTO newsletter_subscribers (email, unsubscribe_token)
-        VALUES (?, ?)
-        """,
-        (email, token)
-    )
-    db.commit()
-
-    flash("You're subscribed to the CGPA Hub newsletter!", "success")
-    return redirect(url_for("home"))
+    {% block scripts_extra %}{% endblock %}
+  </body>
 </html>
